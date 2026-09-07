@@ -1,0 +1,51 @@
+{
+  "$id": "https://maucworks.github.io/data-provenance-protocol/spec/testvectors/canonicalization-v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DPP canonicalization test vectors",
+  "description": "Language-agnostic vectors for DPP canonicalization and manifest_id. Implementations serialize each 'doc' with sorted keys (recursive, Unicode code point), compact separators, UTF-8 (no ASCII-escaping), no trailing commas; the result must equal 'canonical'; the SHA-256 of 'canonical' must equal 'manifest_id'.",
+  "vectors": [
+    {
+      "id": "scalar-types",
+      "doc": {
+        "z": "zebra",
+        "n": null,
+        "b": true,
+        "i": 42,
+        "a": "alpha"
+      },
+      "canonical": "{\"a\":\"alpha\",\"b\":true,\"i\":42,\"n\":null,\"z\":\"zebra\"}",
+      "manifest_id": "urn:sha256:d76742273d568b78790d80411d621b8e8ba49c7120abdf810a53bc2cc8133e28"
+    },
+    {
+      "id": "unicode-no-ascii-escape",
+      "doc": {
+        "name": "Kantoorpark Zuid"
+      },
+      "canonical": "{\"name\":\"Kantoorpark Zuid\"}",
+      "manifest_id": "urn:sha256:7e787effe707a2b6391dd83055dfd43ccdd4dc1bc0c494397eb7d5b56ec8b84e"
+    },
+    {
+      "id": "nested-sorted-recursively",
+      "doc": {
+        "outer": {
+          "b": 2,
+          "a": {
+            "y": null,
+            "x": [3, 2, 1]
+          }
+        }
+      },
+      "canonical": "{\"outer\":{\"a\":{\"x\":[3,2,1],\"y\":null},\"b\":2}}",
+      "manifest_id": "urn:sha256:94663b9da928d567191aed1e3a20f9fb8deb11b67ef0346d56bf2659788ad866"
+    },
+    {
+      "id": "supersedes-null-included",
+      "doc": {
+        "schema": "dpp/1.0",
+        "supersedes": null
+      },
+      "canonical": "{\"schema\":\"dpp/1.0\",\"supersedes\":null}",
+      "manifest_id": "urn:sha256:ddebc226e50d6b6d2a8081b60d01edf759a2ec81e73e8c9b47a517389e61b73a"
+    }
+  ]
+}
