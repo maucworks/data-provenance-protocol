@@ -72,7 +72,7 @@ A DPP manifest is a JSON document with the following structure:
 | Field         | Type                 | Description                                       |
 |---------------+----------------------+---------------------------------------------------|
 | schema        | string               | Schema version identifier (=dpp/1.0=)             |
-| manifest_id   | string               | URN with hash of the manifest (excluding signature) |
+| manifest_id   | string               | URN with hash of the manifest (excluding signature and manifest_id) |
 | created       | string (ISO 8601)    | Manifest creation timestamp                       |
 | artifacts     | array of artifact    | List of data files covered by this manifest       |
 | signed_by     | string               | Identifier of the signing entity                  |
@@ -86,7 +86,7 @@ A DPP manifest is a JSON document with the following structure:
 | description   | string        | Human-readable description of the delivery        |
 | metadata      | object        | Arbitrary key-value metadata                      |
 | extensions    | object        | Domain-specific extensions (see domain model)     |
-| supersedes    | string        | Hash of the manifest this one supersedes (chaining) |
+| supersedes    | string or null | Hash of the manifest this one supersedes (chaining); =null= for a standalone manifest |
 
 ** Artifact object
 
@@ -111,7 +111,21 @@ The =manifest_id= is computed as:
   manifest_id = "urn:sha256:" + SHA-256(canonical_manifest)
 
 Where =canonical_manifest= is the full manifest JSON *excluding* the
-=signature= field, serialized with sorted keys and no whitespace.
+=signature= field and the =manifest_id= field, serialized with:
+
+- object keys sorted recursively (by Unicode code point),
+- no insignificant whitespace (compact separators =,= and =:=),
+- UTF-8 encoding without ASCII-escaping of non-ASCII characters,
+- no trailing commas.
+
+=manifest_id= is a derived field: it is never part of its own
+preimage. Removing or replacing the =signature= does not change the
+=manifest_id=; changing any other field (except =manifest_id= itself)
+does.
+
+The canonical serialization is the byte string that is hashed. Any
+deviation — key order, whitespace, escaping — yields a different hash
+and breaks verification.
 
 * Signing
 
@@ -164,8 +178,9 @@ Verification is a deterministic process:
 
 1. Parse the manifest JSON
 2. Extract the =signature= field(s)
-3. Rebuild the canonical manifest (without signatures)
-4. Compute SHA-256 hash of canonical manifest
+3. Rebuild the canonical manifest (without =signature= and =manifest_id=)
+4. Compute SHA-256 hash of canonical manifest and compare with
+   =manifest_id=
 5. Verify the signature against the canonical hash using the signer's
    public key
 6. For each artifact: compute SHA-256 hash and compare with =artifact.hash=

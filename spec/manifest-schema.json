@@ -45,9 +45,9 @@
       "description": "Domain-specific extensions keyed by domain identifier"
     },
     "supersedes": {
-      "type": "string",
+      "type": ["string", "null"],
       "pattern": "^urn:sha256:[a-f0-9]{64}$",
-      "description": "Hash of the manifest this one supersedes (chaining)"
+      "description": "Hash of the manifest this one supersedes (chaining); null for a standalone manifest"
     },
     "signed_by": {
       "type": "string",
