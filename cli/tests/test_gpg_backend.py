@@ -60,8 +60,6 @@ def test_verify_rejects_unknown_backend(gpg_backend, gpg_fingerprint):
 
 def test_unknown_backend_raises():
     with pytest.raises(SigningError):
-        get_backend("pkcs7")
-    with pytest.raises(SigningError):
         get_backend("bogus")
 
 

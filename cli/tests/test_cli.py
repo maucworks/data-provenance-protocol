@@ -118,6 +118,22 @@ def gpg_home(tmp_path: Path) -> str:
     return str(home)
 
 
+@pytest.fixture
+def pkcs7_cert(tmp_path: Path) -> tuple[str, str]:
+    """Self-signed cert + key PEM for CLI signing tests."""
+    cert = tmp_path / "cert.pem"
+    key = tmp_path / "key.pem"
+    subprocess.run(
+        [
+            "openssl", "req", "-x509", "-newkey", "rsa:2048",
+            "-keyout", str(key), "-out", str(cert),
+            "-days", "365", "-nodes", "-subj", "/CN=DPP CLI Test",
+        ],
+        check=True, capture_output=True,
+    )
+    return str(cert), str(key)
+
+
 def test_sign_verify_roundtrip(delivery: Path, gpg_home: str, monkeypatch):
     out = delivery / "manifest.json"
     monkeypatch.setenv("DPP_GNUPGHOME", gpg_home)
@@ -141,6 +157,39 @@ def test_sign_then_tamper_fails(delivery: Path, gpg_home: str, monkeypatch):
     assert run(["init", "-o", str(out)]) == 0
     assert run(["add", "model.ifc", "-o", str(out)]) == 0
     assert run(["sign", "-o", str(out), "--backend", "gpg"]) == 0
+
+    (delivery / "model.ifc").write_text("tampered!", encoding="utf-8")
+    assert run(["verify", str(out), "--root", str(delivery)]) == 1
+
+
+def test_pkcs7_sign_verify_roundtrip(delivery: Path, pkcs7_cert: tuple[str, str]):
+    cert, key = pkcs7_cert
+    out = delivery / "manifest.json"
+    assert run(["init", "-o", str(out)]) == 0
+    assert run(["add", "model.ifc", "meta/project.json", "-o", str(out)]) == 0
+    assert run([
+        "sign", "-o", str(out), "--backend", "pkcs7",
+        "--cert", cert, "--privkey", key,
+        "--signed-by", "Sander Boer <sanderboer@mauc.nl>",
+    ]) == 0
+    assert run(["verify", str(out), "--root", str(delivery)]) == 0
+
+    manifest = json.loads(out.read_text(encoding="utf-8"))
+    assert manifest["signed_by"] == "Sander Boer <sanderboer@mauc.nl>"
+    assert manifest["signature"]["backend"] == "pkcs7"
+    assert manifest["signature"]["key_id"]
+    assert manifest["signature"]["value"]
+
+
+def test_pkcs7_sign_then_tamper_fails(delivery: Path, pkcs7_cert: tuple[str, str]):
+    cert, key = pkcs7_cert
+    out = delivery / "manifest.json"
+    assert run(["init", "-o", str(out)]) == 0
+    assert run(["add", "model.ifc", "-o", str(out)]) == 0
+    assert run([
+        "sign", "-o", str(out), "--backend", "pkcs7",
+        "--cert", cert, "--privkey", key,
+    ]) == 0
 
     (delivery / "model.ifc").write_text("tampered!", encoding="utf-8")
     assert run(["verify", str(out), "--root", str(delivery)]) == 1

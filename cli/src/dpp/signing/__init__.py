@@ -10,12 +10,18 @@ from typing import Any
 
 from .base import SignatureResult, SigningBackend, SigningError
 from .gpg import GpgBackend
+from .pkcs7 import Pkcs7Backend
 
 
 def get_backend(name: str, **kwargs: Any) -> SigningBackend:
     if name == "gpg":
         return GpgBackend(gnupg_home=kwargs.get("gnupg_home"))
-    if name in ("pkcs7", "sigstore"):
+    if name == "pkcs7":
+        return Pkcs7Backend(
+            cert_path=kwargs.get("cert_path"),
+            key_path=kwargs.get("key_path"),
+        )
+    if name == "sigstore":
         raise SigningError(
             f"backend {name!r} is nog niet geimplementeerd (volgt in een later milestone)"
         )

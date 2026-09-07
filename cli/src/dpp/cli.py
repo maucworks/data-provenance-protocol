@@ -238,7 +238,12 @@ def cmd_sign(args: argparse.Namespace) -> int:
 
     data = mf.canonical_bytes(manifest)
     try:
-        backend = get_backend(args.backend)
+        backend = get_backend(
+            args.backend,
+            gnupg_home=None,
+            cert_path=args.cert,
+            key_path=args.privkey,
+        )
         result = backend.sign(data, key_id=args.key)
     except SigningError as exc:
         return _fail(str(exc))
@@ -283,6 +288,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_sign.add_argument("--backend", required=True, choices=["gpg", "pkcs7", "sigstore"])
     p_sign.add_argument("--key", help="key_id/fingerprint van de signing key")
     p_sign.add_argument("--signed-by", help="identifier van de ondertekenaar (als dat nog niet in het manifest staat)")
+    p_sign.add_argument("--cert", help="X.509 certificaat PEM pad (pkcs7 backend)")
+    p_sign.add_argument("--privkey", help="private key PEM pad (pkcs7 backend)")
     p_sign.set_defaults(func=cmd_sign)
 
     p_verify = sub.add_parser("verify", help="verifieer een manifest")
