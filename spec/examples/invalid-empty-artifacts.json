@@ -1,0 +1,12 @@
+{
+  "schema": "dpp/1.0",
+  "manifest_id": "urn:sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "created": "2026-09-01T10:00:00Z",
+  "artifacts": [],
+  "signed_by": "Sander Boer <sanderboer@mauc.nl>",
+  "signature": {
+    "backend": "gpg",
+    "key_id": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    "value": "LS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0K"
+  }
+}

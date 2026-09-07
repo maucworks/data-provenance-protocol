@@ -1,0 +1,10 @@
+ISO-10303-21;
+HEADER;
+FILE_DESCRIPTION(('ViewDefinition [CoordinationView]'),'2;1');
+FILE_NAME('model.ifc','2026-09-01T10:00:00',('Sander Boer'),('mauc'),'','','');
+FILE_SCHEMA(('IFC4'));
+ENDSEC;
+DATA;
+#1=IFCPROJECT('0example','Kantoorpark Zuid',$,$,$,$,$,$,$);
+ENDSEC;
+END-ISO-10303-21;
