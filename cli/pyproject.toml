@@ -18,6 +18,7 @@ classifiers = [
 ]
 dependencies = [
     "jsonschema>=4.21",
+    "python-gnupg>=0.5.3",
 ]
 
 [project.optional-dependencies]

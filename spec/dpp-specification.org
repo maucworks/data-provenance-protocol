@@ -76,7 +76,7 @@ A DPP manifest is a JSON document with the following structure:
 | created       | string (ISO 8601)    | Manifest creation timestamp                       |
 | artifacts     | array of artifact    | List of data files covered by this manifest       |
 | signed_by     | string               | Identifier of the signing entity                  |
-| signature     | signature object     | Cryptographic signature over the manifest hash    |
+| signature     | signature object     | Cryptographic signature over the canonical manifest |
 
 ** Optional fields
 
@@ -132,6 +132,13 @@ and breaks verification.
 DPP supports three signing backends. A manifest MAY include signatures
 from multiple backends.
 
+A signature is computed over the =canonical_manifest= byte string: the
+same serialization used for =manifest_id=, i.e. excluding the
+=signature= and =manifest_id= fields but including =signed_by=. The
+signer computes the canonical manifest as it exists *after* signing is
+applied, signs those bytes, and stores the result base64-encoded in
+=signature.value=.
+
 ** GPG (GnuPG)
 
 Uses OpenPGP keys. The signer's public key is distributed out of band
@@ -181,8 +188,8 @@ Verification is a deterministic process:
 3. Rebuild the canonical manifest (without =signature= and =manifest_id=)
 4. Compute SHA-256 hash of canonical manifest and compare with
    =manifest_id=
-5. Verify the signature against the canonical hash using the signer's
-   public key
+5. Verify the signature against the canonical manifest byte string
+   using the signer's public key
 6. For each artifact: compute SHA-256 hash and compare with =artifact.hash=
 7. If =supersedes= is present: recursively verify the previous manifest
 

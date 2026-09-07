@@ -15,7 +15,7 @@ from typing import Any
 
 import jsonschema
 
-from .canonical import manifest_id
+from .canonical import canonicalize, manifest_id
 
 SCHEMA_SERVER = "manifest-schema.json"
 SCHEMA_COLLECTION = "collection-manifest-schema.json"
@@ -24,6 +24,7 @@ __all__ = [
     "SCHEMA_COLLECTION",
     "SCHEMA_SERVER",
     "artifact_for",
+    "canonical_bytes",
     "hash_file",
     "load_schema",
     "manifest_id",
@@ -125,6 +126,18 @@ def recompute_id(manifest: dict[str, Any]) -> dict[str, Any]:
     copy = dict(manifest)
     copy["manifest_id"] = manifest_id(copy)
     return copy
+
+
+def canonical_bytes(manifest: dict[str, Any]) -> bytes:
+    """The byte string a signature is computed over.
+
+    Same canonical serialization as ``manifest_id``: excludes
+    ``signature`` and ``manifest_id``, includes ``signed_by``.
+    """
+    body = {
+        k: v for k, v in manifest.items() if k not in ("signature", "manifest_id")
+    }
+    return canonicalize(body).encode("utf-8")
 
 
 def read_manifest(path: Path) -> dict[str, Any]:

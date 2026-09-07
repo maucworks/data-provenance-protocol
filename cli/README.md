@@ -19,10 +19,22 @@ pip install -e ".[dev]"
 ```bash
 dpp init -o manifest.json
 dpp add model.ifc meta/project.json -o manifest.json
-dpp sign --backend gpg -o manifest.json        # fase 2, w8-11
+dpp sign --backend gpg --signed-by "Naam <email>" -o manifest.json
 dpp verify manifest.json
 dpp report manifest.json
 ```
 
-De CLI draait op Python 3.12. Voor signing-verificatie zijn externe
-binaries nodig (`gpg` >= 2.2 en/of `openssl`), zie de deelplannen.
+De CLI draait op Python 3.12. Voor signing-verificatie is `gpg` >= 2.2
+nodig. Signing is non-interactief:
+
+- Sleutel zonder passphrase: werkt zonder input.
+- Sleutel met passphrase: zet `DPP_GPG_PASSPHRASE`; zonder die var
+  faalt `sign` direct met een duidelijke fout (geen prompt).
+- `DPP_GNUPGHOME` wijst naar een alternatieve keyring (tests/CI).
+
+GPG-testkeys zonder passphrase maak je zo:
+
+```bash
+gpg --batch --pinentry-mode loopback --passphrase '' \
+  --quick-generate-key 'Naam <email>' rsa2048 sign 1y
+```

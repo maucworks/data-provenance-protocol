@@ -90,13 +90,22 @@ def _check_results(results: list[dict[str, Any]]) -> tuple[int, list[str]]:
     return (0 if not failures else 1), [f["check"] for f in failures]
 
 
+def _manifest_signatures(manifest: dict[str, Any]) -> list[dict[str, Any]]:
+    sig = manifest.get("signature")
+    if isinstance(sig, list):
+        return sig
+    if isinstance(sig, dict):
+        return [sig]
+    return []
+
+
 def cmd_verify(args: argparse.Namespace) -> int:
     manifest_path = Path(args.manifest)
     results: list[dict[str, Any]] = []
 
     try:
         manifest = mf.read_manifest(manifest_path)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, TypeError) as exc:
         return _fail(f"kan manifest niet lezen: {exc}")
 
     try:
@@ -132,6 +141,10 @@ def cmd_verify(args: argparse.Namespace) -> int:
                     }
             results.append(check)
 
+    data = mf.canonical_bytes(manifest)
+    for sig in _manifest_signatures(manifest):
+        results.append(_verify_signature(sig, data))
+
     code, failed = _check_results(results)
     if not failed:
         print(f"OK: {manifest_path} verifieert")
@@ -147,7 +160,7 @@ def cmd_report(args: argparse.Namespace) -> int:
     manifest_path = Path(args.manifest)
     try:
         manifest = mf.read_manifest(manifest_path)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, TypeError) as exc:
         print(json.dumps({"error": str(exc)}))
         return 1
 
@@ -173,16 +186,74 @@ def cmd_report(args: argparse.Namespace) -> int:
                 ok = mf.hash_file(file) == artifact["hash"]
                 results.append({"check": f"artifact {artifact['path']}", "ok": ok})
 
+    data = mf.canonical_bytes(manifest)
+    for sig in _manifest_signatures(manifest):
+        results.append(_verify_signature(sig, data))
+
     failures = [r for r in results if r["ok"] is not True]
     print(json.dumps({"manifest": str(manifest_path), "checks": results, "ok": not failures}))
     return 0 if not failures else 1
 
 
+def _verify_signature(sig: dict[str, Any], data: bytes) -> dict[str, Any]:
+    """Verify one signature object against the canonical bytes."""
+    from .signing import SignatureResult, SigningError, get_backend
+
+    check: dict[str, Any] = {
+        "check": f"signature ({sig.get('backend')}, {sig.get('key_id')})",
+        "ok": False,
+    }
+    try:
+        result = SignatureResult(
+            backend=sig["backend"], key_id=sig.get("key_id", ""), value=sig["value"]
+        )
+        backend = get_backend(result.backend)
+        valid = backend.verify(data, result)
+    except (SigningError, KeyError) as exc:
+        check["detail"] = str(exc)
+        return check
+    if valid:
+        check["ok"] = True
+    else:
+        check["detail"] = "handtekening is ongeldig"
+    return check
+
+
 def cmd_sign(args: argparse.Namespace) -> int:
-    return _fail(
-        "signing backends (gpg/pkcs7/sigstore) landen in een later milestone; "
-        "dit manifest is nog niet ondertekend"
+    from .signing import SigningError, get_backend
+
+    manifest_path = Path(args.output)
+    if not manifest_path.exists():
+        return _fail(f"{manifest_path} bestaat niet; start met `dpp init`")
+
+    try:
+        manifest = mf.read_manifest(manifest_path)
+    except (OSError, ValueError, TypeError) as exc:
+        return _fail(f"kan manifest niet lezen: {exc}")
+
+    # Signing happens over the canonical manifest as it will exist after
+    # signing: signed_by present, signature and manifest_id absent.
+    if args.signed_by is not None:
+        manifest["signed_by"] = args.signed_by
+
+    data = mf.canonical_bytes(manifest)
+    try:
+        backend = get_backend(args.backend)
+        result = backend.sign(data, key_id=args.key)
+    except SigningError as exc:
+        return _fail(str(exc))
+
+    signatures = _manifest_signatures(manifest)
+    signatures.append(result.to_dict())
+    manifest["signature"] = signatures if len(signatures) > 1 else signatures[0]
+
+    manifest = mf.recompute_id(manifest)
+    mf.write_manifest(manifest, manifest_path)
+    print(
+        f"{manifest_path}: ondertekend met {result.backend}/{result.key_id} "
+        f"({manifest['manifest_id']})"
     )
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -210,7 +281,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_sign = sub.add_parser("sign", help="onderteken een manifest")
     p_sign.add_argument("-o", "--output", default=DEFAULT_MANIFEST)
     p_sign.add_argument("--backend", required=True, choices=["gpg", "pkcs7", "sigstore"])
-    p_sign.add_argument("--key")
+    p_sign.add_argument("--key", help="key_id/fingerprint van de signing key")
+    p_sign.add_argument("--signed-by", help="identifier van de ondertekenaar (als dat nog niet in het manifest staat)")
     p_sign.set_defaults(func=cmd_sign)
 
     p_verify = sub.add_parser("verify", help="verifieer een manifest")
