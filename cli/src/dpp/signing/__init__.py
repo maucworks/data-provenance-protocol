@@ -11,6 +11,7 @@ from typing import Any
 from .base import SignatureResult, SigningBackend, SigningError
 from .gpg import GpgBackend
 from .pkcs7 import Pkcs7Backend
+from .sigstore import SigstoreBackend
 
 
 def get_backend(name: str, **kwargs: Any) -> SigningBackend:
@@ -22,9 +23,7 @@ def get_backend(name: str, **kwargs: Any) -> SigningBackend:
             key_path=kwargs.get("key_path"),
         )
     if name == "sigstore":
-        raise SigningError(
-            f"backend {name!r} is nog niet geimplementeerd (volgt in een later milestone)"
-        )
+        return SigstoreBackend(offline=kwargs.get("offline", False))
     raise SigningError(f"onbekende backend: {name!r}")
 
 
