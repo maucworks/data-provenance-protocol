@@ -176,6 +176,22 @@ class TestSigstoreSigning:
         assert "--identity-token" not in argv
         assert kwargs["env"]["SIGSTORE_IDENTITY_TOKEN"] == "secret-token"
 
+    def test_sign_accepts_sigstore_identity_token(self) -> None:
+        bundle = _bundle(_make_cert())
+        with (
+            patch.dict(
+                "os.environ",
+                {
+                    "DPP_EXPERIMENTAL_SIGSTORE": "1",
+                    "SIGSTORE_IDENTITY_TOKEN": "token-from-ci",
+                },
+                clear=True,
+            ),
+            patch("subprocess.run", side_effect=_mock_sign_with(bundle)) as run,
+        ):
+            get_backend("sigstore").sign(b"data")
+        assert run.call_args.kwargs["env"]["SIGSTORE_IDENTITY_TOKEN"] == "token-from-ci"
+
     def test_sign_fails_without_token(self) -> None:
         with (
             patch.dict("os.environ", {"DPP_EXPERIMENTAL_SIGSTORE": "1"}, clear=True),

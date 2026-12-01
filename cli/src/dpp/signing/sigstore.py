@@ -8,7 +8,8 @@ and the OIDC issuer URL.
 Environment variables:
     DPP_SIGSTORE_TOKEN         Raw OIDC JWT token
     DPP_SIGSTORE_TOKEN_FILE    Path to file containing the OIDC token
-    SIGSTORE_ID_TOKEN          Fallback token variable (sigstore convention)
+    SIGSTORE_IDENTITY_TOKEN    Fallback token variable (sigstore convention)
+    SIGSTORE_ID_TOKEN          Fallback token variable
 
 The signer identity and OIDC issuer are read from the Fulcio certificate in
 the bundle. The OIDC token is passed to the sigstore CLI through the
@@ -29,7 +30,7 @@ from .base import SignatureResult, SigningError
 
 
 def _get_oidc_token() -> str:
-    for var in ("DPP_SIGSTORE_TOKEN", "SIGSTORE_ID_TOKEN"):
+    for var in ("DPP_SIGSTORE_TOKEN", "SIGSTORE_IDENTITY_TOKEN", "SIGSTORE_ID_TOKEN"):
         token = os.environ.get(var)
         if token:
             return token
@@ -41,7 +42,7 @@ def _get_oidc_token() -> str:
             raise SigningError(f"cannot read OIDC token from {path}: {exc}") from exc
     raise SigningError(
         "sigstore requires an OIDC token: set DPP_SIGSTORE_TOKEN, "
-        "DPP_SIGSTORE_TOKEN_FILE or SIGSTORE_ID_TOKEN"
+        "DPP_SIGSTORE_TOKEN_FILE or SIGSTORE_IDENTITY_TOKEN"
     )
 
 
