@@ -21,6 +21,7 @@ from dpp.signing import SignatureResult, SigningError, get_backend
 from dpp.signing.sigstore import parse_bundle_identity
 
 EMAIL = "test@mauc.nl"
+DEFAULT_SAN = x509.RFC822Name(EMAIL)
 URI = "https://github.com/mauc/repo/.github/workflows/ci.yml@refs/heads/main"
 ISSUER = "https://accounts.google.com"
 OID_V2 = ObjectIdentifier("1.3.6.1.4.1.57264.1.8")
@@ -39,13 +40,13 @@ def _utf8string(text: str) -> bytes:
 
 
 def _make_cert(
-    san: x509.GeneralName | None = x509.RFC822Name(EMAIL),
+    san: x509.GeneralName | None = DEFAULT_SAN,
     issuer_v2: str | None = ISSUER,
     issuer_v1: str | None = None,
 ) -> bytes:
     key = ec.generate_private_key(ec.SECP256R1())
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "sigstore-intermediate")])
-    now = datetime.datetime.now(datetime.timezone.utc)
+    now = datetime.datetime.now(datetime.UTC)
     builder = (
         x509.CertificateBuilder()
         .subject_name(name)

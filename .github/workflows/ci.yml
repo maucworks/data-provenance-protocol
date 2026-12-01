@@ -116,10 +116,11 @@ jobs:
         with:
           ruby-version: "3.4"
 
-      - name: Install pandoc, kramdown-rfc and xml2rfc
+      - name: Install pandoc 3.6, kramdown-rfc and xml2rfc
         run: |
-          sudo apt-get update
-          sudo apt-get install -y pandoc
+          wget -q https://github.com/jgm/pandoc/releases/download/3.6/pandoc-3.6-1-amd64.deb
+          sudo dpkg -i pandoc-3.6-1-amd64.deb
+          pandoc --version | head -1
           gem install kramdown-rfc -v 1.7.43
           python -m pip install "xml2rfc>=3.20"
 

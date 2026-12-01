@@ -76,7 +76,7 @@ def test_fold_matches_every_table_entry() -> None:
     # code points with a singleton canonical decomposition (for example
     # U+1FBB, NFC U+0386) this differs from the raw table value.
     mismatches = []
-    for cp, target in TABLE["full"].items():
+    for cp in TABLE["full"]:
         char = chr(int(cp, 16))
         expected = unicodedata.normalize(
             "NFC",

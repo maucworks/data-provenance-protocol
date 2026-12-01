@@ -15,7 +15,6 @@ from .gpg import GpgBackend
 from .pkcs7 import Pkcs7Backend
 from .sigstore import SigstoreBackend
 
-
 SIGSTORE_SWITCH = "DPP_EXPERIMENTAL_SIGSTORE"
 
 
