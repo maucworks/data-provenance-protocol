@@ -2,7 +2,7 @@
 title: Data Provenance Protocol
 abbrev: DPP
 docname: draft-dpp-data-provenance-00
-date: 2026-07-24
+submissiontype: IETF
 category: info
 ipr: trust200902
 area: Security
@@ -42,7 +42,7 @@ Data Provenance Protocol (DPP) is a domain-independent protocol for cryptographi
 -   A domain extension model without protocol changes
 -   An optional chaining mechanism for provenance chains
 
-DPP is self-contained: a manifest travels with the data. Verification requires the manifest, the data, and the signer's public key — no server, no platform, no live connection to the source.
+DPP is self-contained: a manifest travels with the data. Verification requires the manifest, the data, and the signer's public key: no server, no platform, no live connection to the source.
 
 ## Requirements language
 
@@ -50,11 +50,11 @@ The key words "MUST", "MUST NOT", "SHOULD", "SHOULD NOT" and "MAY" in this docum
 
 ## Design principles
 
-1.  Domain independence — no hardcoded fields, no domain-specific types
-2.  Self-contained verification — manifest + data + key is sufficient
-3.  Backend agnostic — supports GPG, Sigstore, PKCS#7, future backends
-4.  Extensible — domain extensions without core protocol changes
-5.  Offline-first — verification works years after signing, source offline
+1.  Domain independence: no hardcoded fields, no domain-specific types
+2.  Self-contained verification: manifest + data + key is sufficient
+3.  Backend agnostic: supports GPG, Sigstore, PKCS#7, future backends
+4.  Extensible: domain extensions without core protocol changes
+5.  Offline-first: verification works years after signing, source offline
 
 ## Two modes
 
@@ -67,7 +67,7 @@ The key words "MUST", "MUST NOT", "SHOULD", "SHOULD NOT" and "MAY" in this docum
 
 A DPP manifest is a JSON document ({{RFC8259}}) with the following structure. The values are illustrative and abbreviated; the "Worked example" in the appendices is complete and can be recomputed:
 
-``` json
+~~~ json
 {
   "schema": "dpp/1.0",
   "manifest_id": "urn:sha256:a1b2c3d4...",
@@ -91,7 +91,7 @@ A DPP manifest is a JSON document ({{RFC8259}}) with the following structure. Th
     "value": "base64-encoded-signature"
   }
 }
-```
+~~~
 
 ## Required fields
 
@@ -134,9 +134,19 @@ A DPP manifest is a JSON document ({{RFC8259}}) with the following structure. Th
 
 A path MUST be in Unicode Normalization Form C, MUST NOT exceed 1024 bytes in UTF-8, and no segment may exceed 255 bytes in UTF-8. Lengths are counted in bytes because file systems limit names in bytes or in UTF-16 code units, not in characters.
 
-Paths are compared as exact UTF-8 byte sequences. Within one manifest no two paths may be equal, nor equal after NFC normalization and case folding; both members of such a pair fail, because either could overwrite the other on a case-insensitive file system.
+Within one manifest, no two paths may collide. Two paths collide when their keys are equal, where the key of a path is
 
-The schemas enforce the character rules. NFC, the byte lengths, and the uniqueness rules are verifier checks. A verifier MUST vet every path of a manifest before it reads any file, MUST resolve each path against the delivery root, and MUST fail the artifact if the resolved location lies outside that root (including through symbolic links). It MUST NOT read from anything but a regular file.
+~~~
+key(path) = NFC(fold(NFC(path)))
+~~~
+
+and `fold` is full Unicode case folding with the statuses C and F of the CaseFolding data file for Unicode 15.0.0 (`CaseFolding-15.0.0.txt`, SHA-256 `cdd49e55eae3bbf1f0a3f6580c974a0263cb86a6a08daa10fbf705b4808a56f7`). Status S (simple) and T (Turkic) are not used. The result of folding is normalized to NFC again, because some folded targets are not in NFC (for example U+1E96 folds to `h` followed by U+0331). Keys are compared as exact code point sequences. The mapping is published as `spec/testvectors/casefold-15.0.0.json`, derived from that file. An implementation MUST apply this table and MUST NOT use the case folding of its runtime library, because runtimes ship different Unicode data. Both members of a colliding pair fail, because either could overwrite the other on a case-insensitive file system.
+
+The characters `\`, `:`, `*`, `?`, `"`, `<`, `>` and `|` are excluded because they are path separators or reserved on Windows, where `:` also introduces drive letters and NTFS alternate data streams. A name that needs them, such as an ISO timestamp, must be written without them (`2026-09-01T1000Z`).
+
+The schemas enforce the character rules. NFC, the byte lengths, and the uniqueness rules are verifier checks. A verifier MUST vet every path of a manifest before it reads any file.
+
+A verifier MUST open each path relative to the delivery root without following a symbolic link in any component, and MUST fail the artifact if a component is a symbolic link, whether it points outside the root or not. It MUST read from nothing but a regular file. Check and open MUST be one operation: a verifier that first tests a path and then opens it can be raced by a change to the file system in between (on POSIX systems, open every component with `O_NOFOLLOW` relative to the directory handle of the previous one).
 
 ### Artifact size
 
@@ -163,9 +173,9 @@ Numbers in a manifest are interpreted as IEEE 754 double-precision values ({{RFC
 
 `created` and `fetch_time` have exactly one form, in UTC:
 
-```
+~~~
 YYYY-MM-DDTHH:MM:SSZ        for example 2026-09-01T10:00:00Z
-```
+~~~
 
 This is a restricted profile of {{RFC3339}} `date-time`, written in ASCII (digits `0x30` to `0x39`, and the characters `-`, `:`, `T`, `Z`). It does not allow:
 
@@ -183,9 +193,9 @@ Timestamps are claims by the signer; a manifest alone does not prove when it was
 
 The `manifest_id` is computed as:
 
-```
+~~~
 manifest_id = "urn:sha256:" + SHA-256(canonical_manifest)
-```
+~~~
 
 Where `SHA-256` is the hash function of {{RFC6234}} and `canonical_manifest` is the full manifest JSON **excluding** the `signature` field and the `manifest_id` field, serialized with the JSON Canonicalization Scheme (JCS), {{RFC8785}}, and encoded as UTF-8. In short, JCS prescribes:
 
@@ -205,7 +215,7 @@ Duplicate keys and lone surrogates are judged after JSON unescaping, and apply t
 
 `manifest_id` is a derived field: it is never part of its own preimage. Removing or replacing the `signature` does not change the `manifest_id`; changing any other field (except `manifest_id` itself) does.
 
-The canonical serialization is the byte string that is hashed. Any deviation — key order, whitespace, escaping, number format — yields a different hash and breaks verification. The shared test vectors (`canonicalization-v1.json`) are normative for edge cases; an implementation MUST reproduce all of them.
+The canonical serialization is the byte string that is hashed. Any deviation (key order, whitespace, escaping, number format) yields a different hash and breaks verification. The shared test vectors (`canonicalization-v1.json`) are normative for edge cases; an implementation MUST reproduce all of them.
 
 # Signing
 
@@ -247,7 +257,7 @@ Uses X.509 certificates from a PKI hierarchy. Suitable for organizations with ex
 
 Verification checks the cryptographic signature against the embedded certificate. Validating the certificate chain, validity period and revocation is a matter of trust policy (see "Key identity and trust") and is not required for conformance. Without a `key_id` known to the recipient, a PKCS#7 signature proves only that the bytes belong to the embedded certificate, not who holds it.
 
-## Sigstore (keyless) — informative
+## Sigstore (keyless), informative
 
 This section is informative. Sigstore is not part of conformance in v1.0; the `sigstore` backend identifier is reserved in the schemas so that manifests using it validate. A later version will make it normative.
 
@@ -278,7 +288,7 @@ The overall result is **failed** if any check fails, **incomplete** if no check 
 Steps, in this order:
 
 1.  Parse the manifest JSON. A manifest with duplicate object keys, or violating the input restrictions of "Manifest hash calculation", fails.
-2.  Validate the manifest against the JSON schema named by its `schema` field. A manifest that does not validate, or whose `schema` value is unknown to the verifier, fails. The schemas are necessary but not sufficient: 29 February, normalization and byte lengths of paths, uniqueness and case collisions of paths, agreement of `size` with the file, and the `key_id` rules of each backend are checked by the verifier in the steps below.
+2.  Validate the manifest against the JSON schema named by its `schema` field. A manifest that does not validate, or whose `schema` value is unknown to the verifier, fails. The patterns in the schemas are ECMAScript regular expressions that use lookahead; a verifier whose regular-expression engine lacks lookahead MUST implement the same rules in code. The schemas are necessary but not sufficient: 29 February, normalization and byte lengths of paths, uniqueness and case collisions of paths, agreement of `size` with the file, and the `key_id` rules of each backend are checked by the verifier in the steps below.
 3.  Rebuild the canonical manifest (without `signature` and `manifest_id`), compute its SHA-256 hash and compare it with `manifest_id`. A verifier MUST recompute and MUST NOT trust the stated value.
 4.  Verify `signature` against the canonical manifest byte string, following the rules of its backend. An invalid signature, or a signing key that differs from `key_id`, fails. A backend the verifier does not support, or a signing key that the verifier cannot obtain (no public key or certificate available), is **unverifiable**. When the signature is valid, report the established identity (backend and key identity); see "Key identity and trust".
 5.  For each artifact: first vet all paths (see "Artifact paths"), then read each file once, computing the hash with the algorithm named in `artifact.hash` and counting the bytes read. Compare the hash, and compare the count with `size` if present. A missing file fails.
@@ -298,13 +308,13 @@ Verification does NOT require:
 
 Chaining links manifests through the `supersedes` field, forming a provenance chain:
 
-```
+~~~
 M1 (initial delivery)
  ^ supersedes
 M2 (updated delivery)
  ^ supersedes
 M3 (latest delivery)
-```
+~~~
 
 Each manifest references its predecessor by `manifest_id`: the value of `supersedes` is the `manifest_id` of the previous manifest. Tampering with M1 changes M1's `manifest_id`, which no longer matches the value M2 holds in `supersedes`, which in turn breaks M3. This creates a tamper-evident chain rooted in the first manifest.
 
@@ -335,7 +345,7 @@ Chaining is optional. A standalone manifest without `supersedes` is fully valid.
 
 DPP is domain-independent: the core manifest format has no domain-specific fields. Domains add fields through the `extensions` object.
 
-``` json
+~~~ json
 {
   "schema": "dpp/1.0",
   "domain": "bim-ifc/1.0",
@@ -348,21 +358,21 @@ DPP is domain-independent: the core manifest format has no domain-specific field
     }
   }
 }
-```
+~~~
 
 ## Extension rules
 
 1.  Extensions are keyed by domain identifier (`bim-ifc`, `gis-geopackage`)
 2.  A manifest MAY include multiple extensions from different domains
 3.  Extensions are JSON objects, fully defined by the domain
-4.  Verification ignores unknown extensions — they don't break validation
+4.  Verification ignores unknown extensions; they don't break validation
 5.  Domain-aware verifiers MAY validate extension content
 
 # Client-side collection manifest
 
 The client-side mode collects data from multiple sources and records the provenance of the collection itself.
 
-``` json
+~~~ json
 {
   "schema": "dpp-collection/1.0",
   "manifest_id": "urn:sha256:...",
@@ -383,7 +393,7 @@ The client-side mode collects data from multiple sources and records the provena
   "signed_by": "onderlegger.mauc.nl",
   "signature": {"backend": "gpg", "key_id": "...", "value": "..."}
 }
-```
+~~~
 
 ## Differences from server-side manifest
 
@@ -424,7 +434,7 @@ How a verifier finds the manifest for a given dataset:
 | Registry | Hash-based lookup: sha256(file) → manifest | Registry service |
 | DNS | DNS TXT record with manifest hash (DNSSEC) | DNSSEC zone |
 
-In-band is the primary method for the protocol — no infrastructure required. Registry and DNS are optional discovery mechanisms.
+In-band is the primary method for the protocol: no infrastructure required. Registry and DNS are optional discovery mechanisms.
 
 # Infrastructure components
 
@@ -475,7 +485,7 @@ A conforming implementation MAY:
 # Security considerations
 
 -   Hash algorithm: SHA-256 minimum. SHA-512 recommended for long-term archival (\>10 years).
--   Key compromise: manifests signed before compromise remain verifiable (they contain data hashes). Revoked keys invalidate signatures but not data integrity — the hash still proves the data hasn't changed.
+-   Key compromise: manifests signed before compromise remain verifiable (they contain data hashes). Revoked keys invalidate signatures but not data integrity; the hash still proves the data hasn't changed.
 -   Replay and rollback: a valid old manifest with its old data stays valid. `supersedes` links versions, but it does not show that a manifest is the latest; a standalone old manifest verifies on its own. Detecting rollback requires an external timestamp or registry.
 -   Path traversal: artifact paths are untrusted input. See "Artifact paths".
 -   Canonicalization: {{RFC8785}} (JCS) with the DPP restrictions in "Manifest hash calculation". Any deviation produces a different hash and breaks verification.
@@ -486,19 +496,27 @@ This document has no IANA actions.
 
 --- back
 
+# Test keys for the examples
+
+The valid manifests in the example directory are signed with throwaway keys made for that purpose. `example-key.pub.asc` is the OpenPGP public key and `example-cert.pem` the X.509 certificate; their private halves were destroyed after signing. They show the file formats and let an implementation verify the examples. They carry no trust and MUST NOT be used for anything else.
+
 # Worked example
 
 This example can be recomputed by hand. The delivery is one file, `hello.txt`, containing the six bytes `"hello\n"`. The manifest below has all required fields; its signature is a placeholder and does not verify.
 
-``` json
+~~~ json
+=============== NOTE: '\\' line wrapping per RFC 8792 ===============
+
 {
   "schema": "dpp/1.0",
-  "manifest_id": "urn:sha256:f2e11367c3b94de8d34cabf913159a00a218e1502d9a970de82639432407c535",
+  "manifest_id": "urn:sha256:f2e11367c3b94de8d34cabf913159a00a218e15\
+\02d9a970de82639432407c535",
   "created": "2026-09-01T10:00:00Z",
   "artifacts": [
     {
       "path": "hello.txt",
-      "hash": "sha256:5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03",
+      "hash": "sha256:5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34\
+\d08286a2e846f6be03",
       "size": 6
     }
   ],
@@ -510,13 +528,18 @@ This example can be recomputed by hand. The delivery is one file, `hello.txt`, c
     "value": "c2lnbmF0dXJlLXBsYWNlaG9sZGVy"
   }
 }
-```
+~~~
 
 Remove `signature` and `manifest_id`, then serialize with JCS. The canonical bytes are one line of UTF-8, shown here without the final newline:
 
-```
-{"artifacts":[{"hash":"sha256:5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03","path":"hello.txt","size":6}],"created":"2026-09-01T10:00:00Z","schema":"dpp/1.0","signed_by":"Example Org","supersedes":null}
-```
+~~~
+=============== NOTE: '\\' line wrapping per RFC 8792 ===============
+
+{"artifacts":[{"hash":"sha256:5891b5b522d5df086d0ff0b110fbd9d21bb4fc\
+\7163af34d08286a2e846f6be03","path":"hello.txt","size":6}],"created"\
+\:"2026-09-01T10:00:00Z","schema":"dpp/1.0","signed_by":"Example Org\
+\","supersedes":null}
+~~~
 
 The SHA-256 of those bytes gives the `manifest_id` shown above. The file `canonicalization-v1.json`, published next to this specification, contains this manifest as the vector `worked-example-in-spec`, with further vectors for escapes, key order, numbers and nesting. The file `formats-v1.json` lists values that each field format MUST accept or reject. An implementation MUST agree with all of them.
 

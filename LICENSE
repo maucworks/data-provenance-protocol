@@ -23,9 +23,14 @@ BIM Demonstrator (demo/bim/)
 GIS Demonstrator (demo/gis/)
     License to be determined at implementation time.
 
-Full license texts are available at:
-    CC0-1.0:  https://creativecommons.org/publicdomain/zero/1.0/legalcode
-    GPL-3.0:  https://www.gnu.org/licenses/gpl-3.0.html
-    MIT:      https://opensource.org/licenses/MIT
+Full license texts in this repository:
+    spec/LICENSE   CC0-1.0 (legal code)
+    cli/LICENSE    GPL-3.0-or-later (full text, shipped in the wheel)
+    web/LICENSE    MIT (once the web demo is committed)
+Source files of the CLI carry an SPDX header:
+    # SPDX-License-Identifier: GPL-3.0-or-later
+Spec files are CC0-1.0. Test keys in spec/examples/ (example-key.pub.asc,
+example-cert.pem) are public test material under CC0-1.0; their private
+halves were destroyed and must never be used for anything else.
 
 Copyright (c) 2026 Sander Boer

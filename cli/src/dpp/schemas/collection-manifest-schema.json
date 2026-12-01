@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://maucworks.github.io/data-provenance-protocol/spec/collection-manifest-schema.json",
+  "title": "DPP Collection Manifest",
+  "description": "Schema for a DPP client-side collection manifest (dpp-collection/1.0)",
+  "type": "object",
+  "required": [
+    "schema",
+    "manifest_id",
+    "created",
+    "tool",
+    "session_id",
+    "sources",
+    "signed_by",
+    "signature"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "dpp-collection/1.0",
+      "description": "Schema version identifier"
+    },
+    "manifest_id": {
+      "type": "string",
+      "pattern": "^urn:sha256:[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "created": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:19[7-9][0-9]|[2-9][0-9]{3})-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-9]))T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z(?![\\s\\S])",
+      "description": "UTC timestamp, exactly YYYY-MM-DDTHH:MM:SSZ (1970-9999); no offset, fraction or leap second"
+    },
+    "tool": {
+      "type": "string",
+      "description": "Name of the tool that collected the data"
+    },
+    "session_id": {
+      "type": "string",
+      "description": "Unique session identifier"
+    },
+    "description": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/collection_source"
+      }
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "signed_by": {
+      "type": "string"
+    },
+    "signature": {
+      "$ref": "#/$defs/signature"
+    }
+  },
+  "$defs": {
+    "collection_source": {
+      "type": "object",
+      "required": [
+        "name",
+        "url",
+        "fetch_time",
+        "response_hash"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Human-readable source name"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "Source URL that was fetched"
+        },
+        "fetch_time": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:19[7-9][0-9]|[2-9][0-9]{3})-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-9]))T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]Z(?![\\s\\S])",
+          "description": "UTC timestamp, exactly YYYY-MM-DDTHH:MM:SSZ"
+        },
+        "response_hash": {
+          "type": "string",
+          "pattern": "^(?:sha256:[a-f0-9]{64}|sha512:[a-f0-9]{128})(?![\\s\\S])"
+        },
+        "response_size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "content_type": {
+          "type": "string"
+        },
+        "server_manifest": {
+          "type": "string",
+          "pattern": "^urn:sha256:[a-f0-9]{64}(?![\\s\\S])",
+          "description": "Optional: hash of server-side DPP manifest for this source"
+        }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "required": [
+        "backend",
+        "key_id",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "backend": {
+          "type": "string",
+          "enum": [
+            "gpg",
+            "sigstore",
+            "pkcs7"
+          ],
+          "description": "Signing backend identifier"
+        },
+        "key_id": {
+          "type": "string",
+          "description": "Identifier of the signing key"
+        },
+        "value": {
+          "type": "string",
+          "description": "Signature over the canonical manifest; base64 for gpg and pkcs7"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "backend": {
+                "const": "gpg"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "key_id": {
+                "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})(?![\\s\\S])"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "backend": {
+                "const": "pkcs7"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "key_id": {
+                "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

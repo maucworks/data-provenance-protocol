@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Every spec example is checked against its schema: valid examples must
 validate and be self-consistent; ``invalid-*`` examples must be rejected.
 """

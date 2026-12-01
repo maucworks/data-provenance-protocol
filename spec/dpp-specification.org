@@ -1,4 +1,4 @@
-#+TITLE: Data Provenance Protocol — Specification v1.0
+#+TITLE: Data Provenance Protocol: Specification v1.0
 #+AUTHOR: Sander Boer
 #+DATE: [2026-07-24]
 #+LICENSE: CC0-1.0
@@ -30,7 +30,7 @@ defines:
 - An optional chaining mechanism for provenance chains
 
 DPP is self-contained: a manifest travels with the data. Verification
-requires the manifest, the data, and the signer's public key — no
+requires the manifest, the data, and the signer's public key: no
 server, no platform, no live connection to the source.
 
 ** Requirements language
@@ -41,11 +41,11 @@ and RFC 8174, when and only when they appear in all capitals.
 
 ** Design principles
 
-1. Domain independence — no hardcoded fields, no domain-specific types
-2. Self-contained verification — manifest + data + key is sufficient
-3. Backend agnostic — supports GPG, Sigstore, PKCS#7, future backends
-4. Extensible — domain extensions without core protocol changes
-5. Offline-first — verification works years after signing, source offline
+1. Domain independence: no hardcoded fields, no domain-specific types
+2. Self-contained verification: manifest + data + key is sufficient
+3. Backend agnostic: supports GPG, Sigstore, PKCS#7, future backends
+4. Extensible: domain extensions without core protocol changes
+5. Offline-first: verification works years after signing, source offline
 
 ** Two modes
 
@@ -134,17 +134,44 @@ bytes in UTF-8, and no segment may exceed 255 bytes in UTF-8. Lengths
 are counted in bytes because file systems limit names in bytes or in
 UTF-16 code units, not in characters.
 
-Paths are compared as exact UTF-8 byte sequences. Within one manifest
-no two paths may be equal, nor equal after NFC normalization and case
-folding; both members of such a pair fail, because either could
-overwrite the other on a case-insensitive file system.
+Within one manifest, no two paths may collide. Two paths collide when
+their keys are equal, where the key of a path is
+
+#+begin_example
+key(path) = NFC(fold(NFC(path)))
+#+end_example
+
+and =fold= is full Unicode case folding with the statuses C and F of
+the CaseFolding data file for Unicode 15.0.0 (=CaseFolding-15.0.0.txt=,
+SHA-256 =cdd49e55eae3bbf1f0a3f6580c974a0263cb86a6a08daa10fbf705b4808a56f7=).
+Status S (simple) and T (Turkic) are not used. The result of folding is
+normalized to NFC again, because some folded targets are not in NFC
+(for example U+1E96 folds to =h= followed by U+0331). Keys are compared
+as exact code point sequences. The mapping is published
+as =spec/testvectors/casefold-15.0.0.json=, derived from that file. An
+implementation MUST apply this table and MUST NOT use the case folding
+of its runtime library, because runtimes ship different Unicode data.
+Both members of a colliding pair fail, because either could overwrite
+the other on a case-insensitive file system.
+
+The characters =\=, =:=, =*=, =?=, ="=, =<=, =>= and =|= are excluded
+because they are path separators or reserved on Windows, where =:=
+also introduces drive letters and NTFS alternate data streams. A name
+that needs them, such as an ISO timestamp, must be written without
+them (=2026-09-01T1000Z=).
 
 The schemas enforce the character rules. NFC, the byte lengths, and
 the uniqueness rules are verifier checks. A verifier MUST vet every
-path of a manifest before it reads any file, MUST resolve each path
-against the delivery root, and MUST fail the artifact if the resolved
-location lies outside that root (including through symbolic links).
-It MUST NOT read from anything but a regular file.
+path of a manifest before it reads any file.
+
+A verifier MUST open each path relative to the delivery root without
+following a symbolic link in any component, and MUST fail the
+artifact if a component is a symbolic link, whether it points outside
+the root or not. It MUST read from nothing but a regular file. Check
+and open MUST be one operation: a verifier that first tests a path
+and then opens it can be raced by a change to the file system in
+between (on POSIX systems, open every component with =O_NOFOLLOW=
+relative to the directory handle of the previous one).
 
 *** Artifact size
 
@@ -254,7 +281,7 @@ preimage. Removing or replacing the =signature= does not change the
 does.
 
 The canonical serialization is the byte string that is hashed. Any
-deviation — key order, whitespace, escaping, number format — yields a
+deviation (key order, whitespace, escaping, number format) yields a
 different hash and breaks verification. The shared test vectors
 (=canonicalization-v1.json=) are normative for edge cases; an
 implementation MUST reproduce all of them.
@@ -337,7 +364,7 @@ and is not required for conformance. Without a =key_id= known to the
 recipient, a PKCS#7 signature proves only that the bytes belong to
 the embedded certificate, not who holds it.
 
-** Sigstore (keyless) — informative
+** Sigstore (keyless), informative
 
 This section is informative. Sigstore is not part of conformance in
 v1.0; the =sigstore= backend identifier is reserved in the schemas so
@@ -399,7 +426,10 @@ Steps, in this order:
    fails.
 2. Validate the manifest against the JSON schema named by its
    =schema= field. A manifest that does not validate, or whose
-   =schema= value is unknown to the verifier, fails. The schemas are
+   =schema= value is unknown to the verifier, fails. The patterns in
+   the schemas are ECMAScript regular expressions that use lookahead; a
+   verifier whose regular-expression engine lacks lookahead MUST
+   implement the same rules in code. The schemas are
    necessary but not sufficient: 29 February, normalization and byte
    lengths of paths, uniqueness and case collisions of paths,
    agreement of =size= with the file, and the =key_id= rules of each
@@ -517,7 +547,7 @@ object.
 1. Extensions are keyed by domain identifier (=bim-ifc=, =gis-geopackage=)
 2. A manifest MAY include multiple extensions from different domains
 3. Extensions are JSON objects, fully defined by the domain
-4. Verification ignores unknown extensions — they don't break validation
+4. Verification ignores unknown extensions; they don't break validation
 5. Domain-aware verifiers MAY validate extension content
 
 * Client-side collection manifest
@@ -601,7 +631,7 @@ How a verifier finds the manifest for a given dataset:
 | Registry  | Hash-based lookup: sha256(file) → manifest            | Registry service  |
 | DNS       | DNS TXT record with manifest hash (DNSSEC)            | DNSSEC zone       |
 
-In-band is the primary method for the protocol — no infrastructure
+In-band is the primary method for the protocol: no infrastructure
 required. Registry and DNS are optional discovery mechanisms.
 
 * Infrastructure components
@@ -658,7 +688,7 @@ A conforming implementation MAY:
   archival (>10 years).
 - Key compromise: manifests signed before compromise remain verifiable
   (they contain data hashes). Revoked keys invalidate signatures but
-  not data integrity — the hash still proves the data hasn't changed.
+  not data integrity; the hash still proves the data hasn't changed.
 - Replay and rollback: a valid old manifest with its old data stays
   valid. =supersedes= links versions, but it does not show that a
   manifest is the latest; a standalone old manifest verifies on its
@@ -674,6 +704,15 @@ A conforming implementation MAY:
 This document has no IANA actions.
 
 * Appendices
+
+** Test keys for the examples
+
+The valid manifests in the example directory are signed with throwaway
+keys made for that purpose. =example-key.pub.asc= is the OpenPGP
+public key and =example-cert.pem= the X.509 certificate; their private
+halves were destroyed after signing. They show the file formats and
+let an implementation verify the examples. They carry no trust and
+MUST NOT be used for anything else.
 
 ** Worked example
 

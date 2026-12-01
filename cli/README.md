@@ -24,8 +24,10 @@ dpp verify manifest.json
 dpp report manifest.json
 ```
 
-The CLI runs on Python 3.12. For signing verification `gpg` >= 2.2
-is required. Signing is non-interactive:
+The CLI runs on Python 3.12. External binaries: `gpg` >= 2.2 for the `gpg`
+backend and `openssl` for the `pkcs7` backend (the Sigstore backend, which
+is experimental, needs the `sigstore` package). The `gpg` version is
+documented here but not checked by the CLI. Signing is non-interactive:
 
 - Key without passphrase: works without input.
 - Key with passphrase: set `DPP_GPG_PASSPHRASE`; without that var
@@ -38,3 +40,50 @@ Create GPG test keys without passphrase like this:
 gpg --batch --pinentry-mode loopback --passphrase '' \
   --quick-generate-key 'Name <email>' rsa2048 sign 1y
 ```
+
+## Verifying
+
+```bash
+dpp verify manifest.json                      # schema, manifest_id, signature, artifacts
+dpp verify rev4.json --recursive --predecessor rev3.json     # also follow `supersedes`
+dpp verify collection.json --response NAME=body.bin --server-manifest NAME=server.json
+dpp verify manifest.json --trust-key <key_id> # accept only this signer
+dpp report manifest.json                      # the same checks as JSON
+```
+
+Exit codes: `0` verified, `1` failed or operational error, `2` usage error,
+`3` incomplete (nothing failed, but a check could not be performed, for
+example when the public key is not in the keyring). A valid signature from a
+signer you have no policy for is reported, not rejected: `--trust-key`
+(gpg and pkcs7 `key_id`) and `--trust-identity` (Sigstore) make it a failure
+for any other signer. Artifact files are opened without following symbolic
+links; a symbolic link anywhere in a path fails the artifact.
+
+The signed manifests in `../spec/examples/` verify with the published test
+keys: import `example-key.pub.asc` into a keyring and point `DPP_GNUPGHOME`
+at it (the PKCS#7 example carries its certificate in the signature).
+
+## Sigstore (experimental)
+
+The `sigstore` backend is off unless `DPP_EXPERIMENTAL_SIGSTORE=1` is set;
+without it a Sigstore signature is `unverifiable`. It needs the extra
+(`pip install -e ".[sigstore]"`) and passes the OIDC token to the `sigstore`
+command through the `SIGSTORE_IDENTITY_TOKEN` environment variable, not on the
+command line. It has not been run against the real Fulcio and Rekor services.
+
+## Reproducible installs
+
+`requirements.txt`, `requirements-dev.txt` and `requirements-sigstore.txt` pin
+every dependency with hashes (made with `uv pip compile --generate-hashes`):
+
+```bash
+pip install --require-hashes -r requirements-dev.txt && pip install --no-deps -e .
+```
+
+Regenerate them after changing dependencies in `pyproject.toml`.
+
+## Tests
+
+`pytest` runs the suite. One test runs every schema pattern in both Python and
+Node to catch regular-expression differences; set `DPP_REQUIRE_NODE=1` in CI so
+that a missing `node` fails instead of skipping it.

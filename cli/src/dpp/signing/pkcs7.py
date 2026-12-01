@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """PKCS#7 (CMS) signing backend via OpenSSL.
 
 Signs and verifies detached CMS (PKCS#7) signatures with X.509

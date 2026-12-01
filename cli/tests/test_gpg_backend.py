@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """GPG signing backend tests.
 
 Keys are generated passphrase-less with ``gpg --quick-generate-key``

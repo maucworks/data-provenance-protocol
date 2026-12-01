@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Canonicalization edge cases that must fail deterministically."""
 
 import sys

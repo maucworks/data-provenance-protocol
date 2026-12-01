@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Signing backend interface.
 
 A backend signs the canonical manifest byte string and verifies

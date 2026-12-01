@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Validate the shared canonicalization test vectors against the
 reference ``dpp.canonical`` implementation, and check that the worked
 example manifest in the spec is self-consistent.
@@ -9,9 +10,7 @@ from pathlib import Path
 from dpp.canonical import canonicalize, manifest_id
 
 ROOT = Path(__file__).parent.parent
-VECTORS = (
-    Path(__file__).parent / "fixtures" / "vectors" / "canonicalization-v1.json"
-)
+VECTORS = ROOT.parent / "spec" / "testvectors" / "canonicalization-v1.json"
 EXAMPLE = (
     ROOT / ".." / "spec" / "examples" / "server-side-manifest.json"
 ).resolve()

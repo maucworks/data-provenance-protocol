@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """GPG signing backend (OpenPGP via GnuPG)."""
 
 from __future__ import annotations
@@ -80,6 +81,9 @@ class GpgBackend:
             verified = gpg.verify_data(sig_path, data)
         finally:
             os.unlink(sig_path)
+        key_status = (verified.key_status or "").lower()
+        if "expired" in key_status or "revoked" in key_status:
+            raise SigningError(f"signing key problem: {verified.key_status}")
         if not verified.valid:
             if "no public key" in (verified.status or "").lower():
                 raise Unverifiable(

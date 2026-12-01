@@ -1,0 +1,292 @@
+{
+  "title": "DPP artifact path folding test vectors",
+  "description": "Language-agnostic vectors for the artifact path collision rule (spec, Artifact paths). 'keys': key(path) = NFC(fold(NFC(path))) as a list of hex code points; fold(path) = NFC(fold(NFC(path))) uses the table in casefold-15.0.0.json. 'pairs': 'collide' says whether key(a) equals key(b). Non-ASCII text is written as JSON escapes for reliable review.",
+  "table": "casefold-15.0.0.json",
+  "keys": [
+    {
+      "path": "a.txt",
+      "key": [
+        "0061",
+        "002E",
+        "0074",
+        "0078",
+        "0074"
+      ]
+    },
+    {
+      "path": "A.TXT",
+      "key": [
+        "0061",
+        "002E",
+        "0074",
+        "0078",
+        "0074"
+      ]
+    },
+    {
+      "path": "ß.txt",
+      "key": [
+        "0073",
+        "0073",
+        "002E",
+        "0074",
+        "0078",
+        "0074"
+      ]
+    },
+    {
+      "path": "SS.txt",
+      "key": [
+        "0073",
+        "0073",
+        "002E",
+        "0074",
+        "0078",
+        "0074"
+      ]
+    },
+    {
+      "path": "ẞ.txt",
+      "key": [
+        "0073",
+        "0073",
+        "002E",
+        "0074",
+        "0078",
+        "0074"
+      ]
+    },
+    {
+      "path": "ﬁle.txt",
+      "key": [
+        "0066",
+        "0069",
+        "006C",
+        "0065",
+        "002E",
+        "0074",
+        "0078",
+        "0074"
+      ]
+    },
+    {
+      "path": "İ.txt",
+      "key": [
+        "0069",
+        "0307",
+        "002E",
+        "0074",
+        "0078",
+        "0074"
+      ]
+    },
+    {
+      "path": "ς.txt",
+      "key": [
+        "03C3",
+        "002E",
+        "0074",
+        "0078",
+        "0074"
+      ]
+    },
+    {
+      "path": "Σ.txt",
+      "key": [
+        "03C3",
+        "002E",
+        "0074",
+        "0078",
+        "0074"
+      ]
+    },
+    {
+      "path": "Ꭰ.txt",
+      "key": [
+        "13A0",
+        "002E",
+        "0074",
+        "0078",
+        "0074"
+      ]
+    },
+    {
+      "path": "ꭰ.txt",
+      "key": [
+        "13A0",
+        "002E",
+        "0074",
+        "0078",
+        "0074"
+      ]
+    },
+    {
+      "path": "ǅ.txt",
+      "key": [
+        "01C6",
+        "002E",
+        "0074",
+        "0078",
+        "0074"
+      ]
+    },
+    {
+      "path": "Ω.txt",
+      "key": [
+        "03C9",
+        "002E",
+        "0074",
+        "0078",
+        "0074"
+      ]
+    },
+    {
+      "path": "ı.txt",
+      "key": [
+        "0131",
+        "002E",
+        "0074",
+        "0078",
+        "0074"
+      ]
+    },
+    {
+      "path": "café.txt",
+      "key": [
+        "0063",
+        "0061",
+        "0066",
+        "00E9",
+        "002E",
+        "0074",
+        "0078",
+        "0074"
+      ]
+    },
+    {
+      "path": "café.txt",
+      "key": [
+        "0063",
+        "0061",
+        "0066",
+        "00E9",
+        "002E",
+        "0074",
+        "0078",
+        "0074"
+      ]
+    },
+    {
+      "path": "ſ.txt",
+      "key": [
+        "0073",
+        "002E",
+        "0074",
+        "0078",
+        "0074"
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "a": "a.txt",
+      "b": "A.TXT",
+      "collide": true
+    },
+    {
+      "a": "ß.txt",
+      "b": "SS.txt",
+      "collide": true
+    },
+    {
+      "a": "ẞ.txt",
+      "b": "ß.txt",
+      "collide": true
+    },
+    {
+      "a": "ﬁle.txt",
+      "b": "file.txt",
+      "collide": true
+    },
+    {
+      "a": "İ.txt",
+      "b": "i̇.txt",
+      "collide": true
+    },
+    {
+      "a": "ς.txt",
+      "b": "σ.txt",
+      "collide": true
+    },
+    {
+      "a": "Σ.txt",
+      "b": "σ.txt",
+      "collide": true
+    },
+    {
+      "a": "Ꭰ.txt",
+      "b": "ꭰ.txt",
+      "collide": true
+    },
+    {
+      "a": "ǅ.txt",
+      "b": "ǆ.txt",
+      "collide": true
+    },
+    {
+      "a": "Ω.txt",
+      "b": "ω.txt",
+      "collide": true
+    },
+    {
+      "a": "Ω.txt",
+      "b": "Ω.txt",
+      "collide": true
+    },
+    {
+      "a": "café.txt",
+      "b": "café.txt",
+      "collide": true
+    },
+    {
+      "a": "ſ.txt",
+      "b": "s.txt",
+      "collide": true
+    },
+    {
+      "a": "K.txt",
+      "b": "k.txt",
+      "collide": true
+    },
+    {
+      "a": "ı.txt",
+      "b": "i.txt",
+      "collide": false
+    },
+    {
+      "a": "I.txt",
+      "b": "ı.txt",
+      "collide": false
+    },
+    {
+      "a": "İ.txt",
+      "b": "i.txt",
+      "collide": false
+    },
+    {
+      "a": "e.txt",
+      "b": "é.txt",
+      "collide": false
+    },
+    {
+      "a": "ǅ.txt",
+      "b": "ǉ.txt",
+      "collide": false
+    },
+    {
+      "a": "file.txt",
+      "b": "file.text",
+      "collide": false
+    }
+  ]
+}

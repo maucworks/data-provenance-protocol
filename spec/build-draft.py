@@ -1,12 +1,24 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Export dpp-specification.org to an Internet-Draft in kramdown-rfc markdown.
 
 The org text is the only source. This script derives the draft; never edit
 the output by hand. Title, author and date are read from the org keywords.
-Requires ``pandoc``. Turning the markdown into XML or text is a further step
-(``kramdown-rfc`` then ``xml2rfc``), not done here.
+Requires ``pandoc``. Long lines in code blocks are folded as in RFC 8792
+(the org source stays unfolded and exact).
+
+Turning the markdown into XML and text needs ``kramdown-rfc`` and ``xml2rfc``:
 
     python3 spec/build-draft.py
+    kramdown-rfc spec/draft/draft-dpp-data-provenance-00.md > draft.xml
+    xml2rfc --text --html draft.xml
+
+``kramdown-rfc`` downloads the RFC reference entries, so it needs network
+access and a readable OpenSSL certificate file. On Void Linux, Ruby looks for
+``/etc/ssl/cert.pem`` while the system provides ``/etc/ssl/certs.pem``; a
+symlink fixes that (``sudo ln -s /etc/ssl/certs/ca-certificates.crt
+/etc/ssl/cert.pem``). The gem executables live in
+``/usr/lib/ruby/gems/3.4.0/bin``, which must be on ``PATH``.
 """
 
 from __future__ import annotations
@@ -57,6 +69,54 @@ def cite(body: str) -> tuple[str, set[int]]:
     return body, cited
 
 
+FOLD_WIDTH = 69
+FOLD_HEADER = "=============== NOTE: '\\\\' line wrapping per RFC 8792 ==============="
+
+
+def fold_line(line: str, width: int = FOLD_WIDTH) -> list[str]:
+    """Fold one line with the RFC 8792 'double backslash' strategy.
+
+    A folded line ends in ``\\``; the next one starts with ``\\``. Unfolding
+    removes the sequence backslash, newline, backslash.
+    """
+    if len(line) <= width:
+        return [line]
+    out = [line[: width - 1] + "\\"]
+    rest = line[width - 1 :]
+    while rest:
+        if len(rest) <= width - 1:
+            out.append("\\" + rest)
+            break
+        out.append("\\" + rest[: width - 2] + "\\")
+        rest = rest[width - 2 :]
+    return out
+
+
+def fold_code_blocks(md: str) -> str:
+    """Fold fenced code blocks that contain lines longer than the width."""
+    # kramdown-rfc fails on backtick fences that contain a blank line, which
+    # the RFC 8792 header requires; tilde fences work everywhere.
+    lines, out, block = md.split("\n"), [], None
+    for line in lines:
+        if re.match(r"^\s*(```|~~~)", line):
+            line = re.sub(r"^(\s*)`{3,}", r"\1~~~", line)
+            if block is None:
+                block = [line]
+            else:
+                body = block[1:]
+                if any(len(b) > FOLD_WIDTH for b in body):
+                    block = [block[0], FOLD_HEADER, ""] + [
+                        piece for b in body for piece in fold_line(b)
+                    ]
+                out.extend(block + [line])
+                block = None
+        elif block is not None:
+            block.append(line)
+        else:
+            out.append(line)
+    return "\n".join(out)
+
+
 def split_sections(md: str) -> list[tuple[str, str]]:
     parts = re.split(r"^# (.+)$", md, flags=re.M)
     return [(parts[i], parts[i + 1].strip("\n")) for i in range(1, len(parts), 2)]
@@ -68,9 +128,8 @@ def refs(numbers: set[int], group: set[int]) -> str:
 
 def main() -> None:
     org = SOURCE.read_text(encoding="utf-8")
-    title = keyword(org, "TITLE").split("\u2014")[0].strip()
+    title = keyword(org, "TITLE").split(":")[0].strip()
     author = keyword(org, "AUTHOR")
-    date = keyword(org, "DATE").strip("[]")
 
     sections = split_sections(pandoc(SOURCE))
     abstract = next(body for name, body in sections if name == "Abstract")
@@ -93,7 +152,7 @@ def main() -> None:
         f"title: {title}\n"
         "abbrev: DPP\n"
         f"docname: {DOCNAME}\n"
-        f"date: {date}\n"
+        "submissiontype: IETF\n"
         "category: info\n"
         "ipr: trust200902\n"
         "area: Security\n"
@@ -114,7 +173,7 @@ def main() -> None:
         + f"--- middle\n\n{main_text}\n"
         + f"--- back\n\n{back_text}\n"
     )
-    text = text.replace("``` example", "```")
+    text = fold_code_blocks(text.replace("``` example", "```"))
     OUTPUT.parent.mkdir(exist_ok=True)
     OUTPUT.write_text(text, encoding="utf-8")
     print(f"{OUTPUT.relative_to(SPEC.parent)} ({len(text.splitlines())} lines)")

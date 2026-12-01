@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """DPP canonicalization and manifest ID (reference implementation).
 
 This module implements the normative canonicalization rules from the
@@ -5,7 +6,7 @@ DPP specification (see spec/dpp-specification.org, "Manifest hash
 calculation"): the JSON Canonicalization Scheme, RFC 8785 (JCS). It is
 the authoritative reference that other implementations (CLI, web demo)
 are tested against via the shared test vectors in
-cli/tests/fixtures/vectors/canonicalization-v1.json.
+spec/testvectors/canonicalization-v1.json.
 
 Rules (RFC 8785):
 - object keys sorted recursively by UTF-16 code units

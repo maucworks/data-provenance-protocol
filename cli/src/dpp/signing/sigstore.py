@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Sigstore keyless signing backend.
 
 Uses the ``sigstore`` CLI for keyless signing with short-lived Fulcio
@@ -8,8 +9,10 @@ Environment variables:
     DPP_SIGSTORE_TOKEN         Raw OIDC JWT token
     DPP_SIGSTORE_TOKEN_FILE    Path to file containing the OIDC token
     SIGSTORE_ID_TOKEN          Fallback token variable (sigstore convention)
-    DPP_SIGSTORE_OIDC_ISSUER   OIDC issuer URL (required for verification,
-                               e.g. https://accounts.google.com)
+
+The signer identity and OIDC issuer are read from the Fulcio certificate in
+the bundle. The OIDC token is passed to the sigstore CLI through the
+SIGSTORE_IDENTITY_TOKEN environment variable, never through argv.
 """
 
 from __future__ import annotations
@@ -17,7 +20,6 @@ from __future__ import annotations
 import base64
 import json
 import os
-import re
 import subprocess
 import tempfile
 from dataclasses import dataclass
@@ -43,14 +45,96 @@ def _get_oidc_token() -> str:
     )
 
 
-def _get_oidc_issuer() -> str:
-    issuer = os.environ.get("DPP_SIGSTORE_OIDC_ISSUER")
-    if not issuer:
+_OID_ISSUER_V2 = "1.3.6.1.4.1.57264.1.8"
+_OID_ISSUER_V1 = "1.3.6.1.4.1.57264.1.1"
+
+
+def _der_utf8string(data: bytes) -> str:
+    """Decode a DER UTF8String (tag 0x0c) into text."""
+    if len(data) < 2 or data[0] != 0x0C:
+        raise SigningError("malformed issuer extension in certificate")
+    length = data[1]
+    offset = 2
+    if length & 0x80:
+        n = length & 0x7F
+        if n == 0 or len(data) < 2 + n:
+            raise SigningError("malformed issuer extension in certificate")
+        length = int.from_bytes(data[2:2 + n], "big")
+        offset = 2 + n
+    content = data[offset:offset + length]
+    if len(content) != length:
+        raise SigningError("malformed issuer extension in certificate")
+    try:
+        return content.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise SigningError("malformed issuer extension in certificate") from exc
+
+
+def parse_bundle_identity(bundle_json: str) -> tuple[str, str]:
+    """Return ``(identity, issuer)`` from the signer certificate in a bundle."""
+    try:
+        from cryptography import x509
+        from cryptography.x509.oid import ExtensionOID, ObjectIdentifier
+    except ImportError as exc:
         raise SigningError(
-            "sigstore requires an OIDC issuer: set DPP_SIGSTORE_OIDC_ISSUER "
-            "(e.g. https://accounts.google.com)"
-        )
-    return issuer
+            "the 'cryptography' package is required: install dpp[sigstore]"
+        ) from exc
+
+    try:
+        bundle = json.loads(bundle_json)
+    except (json.JSONDecodeError, TypeError) as exc:
+        raise SigningError(f"sigstore bundle is not valid JSON: {exc}") from exc
+    material = bundle.get("verificationMaterial") if isinstance(bundle, dict) else None
+    if not isinstance(material, dict):
+        raise SigningError("sigstore bundle has no verificationMaterial")
+
+    raw: object = None
+    cert_obj = material.get("certificate")
+    if isinstance(cert_obj, dict):
+        raw = cert_obj.get("rawBytes")
+    if not raw:
+        chain = material.get("x509CertificateChain")
+        certs = chain.get("certificates") if isinstance(chain, dict) else None
+        if isinstance(certs, list) and certs and isinstance(certs[0], dict):
+            raw = certs[0].get("rawBytes")
+    if not raw or not isinstance(raw, str):
+        raise SigningError("sigstore bundle contains no certificate")
+
+    try:
+        cert = x509.load_der_x509_certificate(base64.b64decode(raw))
+    except ValueError as exc:
+        raise SigningError(f"cannot parse certificate in sigstore bundle: {exc}") from exc
+
+    try:
+        san = cert.extensions.get_extension_for_oid(
+            ExtensionOID.SUBJECT_ALTERNATIVE_NAME
+        ).value
+    except x509.ExtensionNotFound as exc:
+        raise SigningError("certificate has no Subject Alternative Name") from exc
+    assert isinstance(san, x509.SubjectAlternativeName)
+    emails = san.get_values_for_type(x509.RFC822Name)
+    uris = san.get_values_for_type(x509.UniformResourceIdentifier)
+    identity = emails[0] if emails else (uris[0] if uris else "")
+    if not identity:
+        raise SigningError("certificate SAN has no email or URI identity")
+
+    issuer = ""
+    try:
+        ext = cert.extensions.get_extension_for_oid(ObjectIdentifier(_OID_ISSUER_V2))
+        issuer = _der_utf8string(ext.value.public_bytes())
+    except x509.ExtensionNotFound:
+        try:
+            ext = cert.extensions.get_extension_for_oid(
+                ObjectIdentifier(_OID_ISSUER_V1)
+            )
+            issuer = ext.value.public_bytes().decode("utf-8")
+        except x509.ExtensionNotFound:
+            pass
+        except UnicodeDecodeError as exc:
+            raise SigningError("malformed issuer extension in certificate") from exc
+    if not issuer:
+        raise SigningError("certificate has no OIDC issuer extension")
+    return identity, issuer
 
 
 @dataclass
@@ -63,10 +147,15 @@ class SigstoreBackend:
     def name(self) -> str:
         return "sigstore"
 
-    def _run_sigstore(self, args: list[str]) -> subprocess.CompletedProcess[str]:
+    def _run_sigstore(
+        self, args: list[str], extra_env: dict[str, str] | None = None
+    ) -> subprocess.CompletedProcess[str]:
         cmd = ["python", "-m", "sigstore"] + args
+        env = {**os.environ, **extra_env} if extra_env else None
         try:
-            return subprocess.run(cmd, check=True, capture_output=True, text=True)
+            return subprocess.run(
+                cmd, check=True, capture_output=True, text=True, env=env
+            )
         except FileNotFoundError as exc:
             raise SigningError(
                 "sigstore not found: install with pip install sigstore"
@@ -78,50 +167,33 @@ class SigstoreBackend:
 
     def sign(self, data: bytes, key_id: str | None = None) -> SignatureResult:
         token = _get_oidc_token()
-        issuer = _get_oidc_issuer()
         with tempfile.TemporaryDirectory() as td:
             data_file = Path(td) / "data.bin"
             bundle_file = Path(td) / "bundle.sigstore"
             data_file.write_bytes(data)
-            self._run_sigstore([
-                "sign",
-                "--identity-token", token,
-                "--bundle", str(bundle_file),
-                str(data_file),
-            ])
+            self._run_sigstore(
+                ["sign", "--bundle", str(bundle_file), str(data_file)],
+                extra_env={"SIGSTORE_IDENTITY_TOKEN": token},
+            )
             bundle_raw = bundle_file.read_text(encoding="utf-8")
-        # key_id = cert_identity|oidc_issuer.  For now we derive
-        # cert_identity from the token's email claim (first segment of
-        # the identity).  The real cert identity comes from Fulcio and
-        # is embedded in the bundle, but parsing the X.509 cert out of
-        # the JSON bundle is brittle.  The verification step compares
-        # the cert SAN anyway, so a wrong key_id only causes a
-        # self-check failure (acceptable for a reference implementation).
-        bundle = json.loads(bundle_raw)
-        cert_b64 = (
-            bundle.get("verificationMaterial", {})
-            .get("certificate", {})
-            .get("rawBytes", "")
+        identity, issuer = parse_bundle_identity(bundle_raw)
+        return SignatureResult(
+            backend=self.name, key_id=f"{identity}|{issuer}", value=bundle_raw
         )
-        cert_identity = ""
-        if cert_b64:
-            cert_pem = base64.b64decode(cert_b64).decode("utf-8", errors="replace")
-            m = re.search(r"CN\s*=\s*([^/\n]+)", cert_pem)
-            if m:
-                cert_identity = m.group(1).strip()
-        if not cert_identity:
-            # Fallback: use issuer as identity placeholder
-            cert_identity = "unknown"
-        key_id_final = f"{cert_identity}|{issuer}"
-        return SignatureResult(backend=self.name, key_id=key_id_final, value=bundle_raw)
 
     def verify(self, data: bytes, signature: SignatureResult) -> bool:
         if signature.backend != self.name:
             return False
-        parts = signature.key_id.split("|", 1)
+        parts = signature.key_id.rsplit("|", 1)
         if len(parts) != 2 or not parts[0] or not parts[1]:
             return False
         cert_identity, cert_issuer = parts
+        try:
+            bundle_identity, bundle_issuer = parse_bundle_identity(signature.value)
+        except SigningError:
+            return False
+        if (bundle_identity, bundle_issuer) != (cert_identity, cert_issuer):
+            return False
         with tempfile.TemporaryDirectory() as td:
             data_file = Path(td) / "data.bin"
             bundle_file = Path(td) / "bundle.sigstore"

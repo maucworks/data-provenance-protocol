@@ -1,25 +1,25 @@
 {
   "schema": "dpp-collection/1.0",
-  "manifest_id": "urn:sha256:0f095314f7e6d31c982b10f540aa6b1cd448db189a732a0142390ca301d0af7b",
+  "manifest_id": "urn:sha256:546ca183a1df4a94882729467b06433b325a5e18ee4c52b9d2ff0a7700d813e9",
   "created": "2026-06-23T10:00:05Z",
   "tool": "onderlegger.mauc.nl",
   "session_id": "a1b2c3d4",
-  "description": "Perceeldata voor locatie 52.0902,5.1114",
+  "description": "Parcel data for location 52.0902,5.1114",
   "sources": [
     {
       "name": "Kadaster",
       "url": "https://api.example.org/v1/percelen/52.0902,5.1114",
       "fetch_time": "2026-06-23T10:00:02Z",
-      "response_hash": "sha256:abababababababababababababababababababababababababababababababab",
-      "response_size": 4821033,
-      "content_type": "application/geopackage+sqlite3",
-      "server_manifest": "urn:sha256:a7b1840dc1ec39b655ea3df7ff0ba24d89224783e1d3c5b3a73fe512018d3cbb"
+      "response_hash": "sha256:a90da68f6fe4e9fedd3221ef09576a57b408948c48be8e30ab8ebdcc6636c297",
+      "response_size": 70,
+      "content_type": "application/json",
+      "server_manifest": "urn:sha256:0080c6dc843b3b5cd914a3f99a8490ab59f7981e739cf13a8f81163d08c673ab"
     }
   ],
   "signed_by": "onderlegger.mauc.nl",
   "signature": {
     "backend": "gpg",
-    "key_id": "ffffffffffffffffffffffffffffffffffffffff",
-    "value": "LS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0K"
+    "key_id": "f47bdd093205d3250f2786a25a9770df9d617667",
+    "value": "LS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0KCmlKRUVBQllLQURrV0lRVDBlOTBKTWdYVEpROG5ocUphbDNEZm5XRjJad1VDYXc3SEhSc1VnQUFBQUFBRUFBNXQKWVc1MU1pd3lMalVyTVM0eE1pd3lMRElBQ2drUVdwZHczNTFoZG1ldmZ3RUF1c1JWRnVKR1RaN1NmM2MxZndPZwp4SXJtWG1OMm1xNktOTDMrZDBoT0ZFb0JBT2hKajAxa0FUV3ROMmd3SkdGRGdKTkZyWVM3b3ByWjJ2eFdmQ0VECmdaWUkKPTRRTk4KLS0tLS1FTkQgUEdQIFNJR05BVFVSRS0tLS0tCg=="
   }
 }

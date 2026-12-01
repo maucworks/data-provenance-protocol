@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """CLI end-to-end tests: init -> add -> sign -> verify roundtrip."""
 
 import json
@@ -156,7 +157,7 @@ def test_sign_then_tamper_fails(delivery: Path, gpg_home: str, monkeypatch):
     monkeypatch.setenv("DPP_GNUPGHOME", gpg_home)
     assert run(["init", "-o", str(out)]) == 0
     assert run(["add", "model.ifc", "-o", str(out)]) == 0
-    assert run(["sign", "-o", str(out), "--backend", "gpg"]) == 0
+    assert run(["sign", "-o", str(out), "--backend", "gpg", "--signed-by", "T <t@example.org>"]) == 0
 
     (delivery / "model.ifc").write_text("tampered!", encoding="utf-8")
     assert run(["verify", str(out), "--root", str(delivery)]) == 1
@@ -188,7 +189,7 @@ def test_pkcs7_sign_then_tamper_fails(delivery: Path, pkcs7_cert: tuple[str, str
     assert run(["add", "model.ifc", "-o", str(out)]) == 0
     assert run([
         "sign", "-o", str(out), "--backend", "pkcs7",
-        "--cert", cert, "--privkey", key,
+        "--cert", cert, "--privkey", key, "--signed-by", "T <t@example.org>",
     ]) == 0
 
     (delivery / "model.ifc").write_text("tampered!", encoding="utf-8")
@@ -220,7 +221,7 @@ def test_verify_rejects_path_escape_and_size_mismatch(tmp_path):
         {"path": "link.txt", "hash": hash_file(tmp_path / "outside.txt")}
     ]
     results = cli._check_artifacts(manifest, root)
-    assert results[0]["ok"] is False and "escapes" in results[0]["detail"]
+    assert results[0]["ok"] is False and "symbolic link" in results[0]["detail"]
 
 
 def test_validate_rejects_impossible_timestamp():

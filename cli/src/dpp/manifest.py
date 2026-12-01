@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Manifest loading, schema validation, artifact hashing and helpers.
 
 The DPP manifest lives as JSON next to the data it covers (in-band
@@ -7,11 +8,16 @@ only ``path`` + ``hash`` + optional ``size``, never domain fields.
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
+import os
+import stat
 from datetime import UTC, datetime
+from importlib.resources import files
+from importlib.resources.abc import Traversable
 from pathlib import Path
-from typing import Any
+from typing import IO, Any
 
 import jsonschema
 
@@ -37,24 +43,16 @@ __all__ = [
 ]
 
 
-def _schema_path(name: str) -> Path:
-    """Locate a JSON schema in the ``spec/`` directory of the checkout."""
-    here = Path(__file__).resolve().parent
-    d = here
-    while True:
-        candidate = d / "spec" / name
-        if candidate.is_file():
-            return candidate
-        if d.parent == d:
-            raise FileNotFoundError(
-                f"schema {name!r} not found (searched upward from {here})"
-            )
-        d = d.parent
+def _schema_path(name: str) -> Traversable:
+    """Locate a JSON schema bundled with the package (see ``dpp/schemas``)."""
+    resource = files("dpp").joinpath("schemas", name)
+    if not resource.is_file():
+        raise FileNotFoundError(f"schema {name!r} is not bundled with dpp")
+    return resource
 
 
 def load_schema(name: str) -> dict[str, Any]:
-    with _schema_path(name).open(encoding="utf-8") as f:
-        data = json.load(f)
+    data = json.loads(_schema_path(name).read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise TypeError(f"schema {name!r} is not a JSON object")
     return data
@@ -97,8 +95,61 @@ def _digest(path: Path, algo: str) -> str:
     return h.hexdigest()
 
 
+class ArtifactOpenError(Exception):
+    """A file named by a manifest cannot be opened safely."""
+
+
+def _open_at(name: str, flags: int, dir_fd: int) -> int:
+    try:
+        return os.open(name, flags, dir_fd=dir_fd)
+    except OSError as exc:
+        if exc.errno in (errno.ELOOP, errno.ENOTDIR):
+            try:
+                if stat.S_ISLNK(os.lstat(name, dir_fd=dir_fd).st_mode):
+                    raise ArtifactOpenError("symbolic link not allowed") from exc
+            except OSError:
+                pass
+            raise ArtifactOpenError("not a directory") from exc
+        if exc.errno == errno.ENOENT:
+            raise ArtifactOpenError("missing file") from exc
+        raise ArtifactOpenError(f"cannot open: {exc.strerror}") from exc
+
+
+def open_regular_file(root: Path, rel: str) -> IO[bytes]:
+    """Open ``rel`` below ``root`` without following symbolic links.
+
+    Every component is opened relative to the previous directory
+    descriptor with ``O_NOFOLLOW``, so a path cannot be swapped for a
+    symbolic link between a check and the open: check and open are one
+    operation. Only regular files are returned; FIFOs and devices are
+    refused after ``fstat`` and never read.
+    """
+    parts = rel.split("/")
+    if rel.startswith("/") or any(p in ("", ".", "..") for p in parts):
+        raise ArtifactOpenError("invalid path")
+    dir_flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    try:
+        dir_fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    except OSError as exc:
+        raise ArtifactOpenError(f"cannot open delivery root: {exc.strerror}") from exc
+    try:
+        for part in parts[:-1]:
+            next_fd = _open_at(part, dir_flags, dir_fd)
+            os.close(dir_fd)
+            dir_fd = next_fd
+        fd = _open_at(
+            parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd
+        )
+    finally:
+        os.close(dir_fd)
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        os.close(fd)
+        raise ArtifactOpenError("not a regular file")
+    return os.fdopen(fd, "rb")
+
+
 def hash_counted(
-    path: Path, algo: str, limit: int | None = None
+    source: Path | IO[bytes], algo: str, limit: int | None = None
 ) -> tuple[str, int, bool]:
     """Hash a file and count the bytes actually read, in one pass.
 
@@ -108,18 +159,20 @@ def hash_counted(
     larger than declared cannot make the verifier read without bound;
     the third element is then True and the hash is not meaningful.
     """
+    if isinstance(source, Path):
+        with source.open("rb") as f:
+            return hash_counted(f, algo, limit)
     h = hashlib.new(algo)
     count = 0
-    with path.open("rb") as f:
-        while True:
-            want = 65536 if limit is None else min(65536, limit + 1 - count)
-            if want <= 0:
-                return f"{algo}:{h.hexdigest()}", count, True
-            chunk = f.read(want)
-            if not chunk:
-                return f"{algo}:{h.hexdigest()}", count, False
-            h.update(chunk)
-            count += len(chunk)
+    while True:
+        want = 65536 if limit is None else min(65536, limit + 1 - count)
+        if want <= 0:
+            return f"{algo}:{h.hexdigest()}", count, True
+        chunk = source.read(want)
+        if not chunk:
+            return f"{algo}:{h.hexdigest()}", count, False
+        h.update(chunk)
+        count += len(chunk)
 
 
 def artifact_for(path: Path, algo: str = "sha256") -> dict[str, Any]:

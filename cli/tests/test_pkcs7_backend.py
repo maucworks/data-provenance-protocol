@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Tests for the PKCS#7 (CMS) signing backend."""
 
 from __future__ import annotations

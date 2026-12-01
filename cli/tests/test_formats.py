@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Field format vectors, and portability of the schema patterns.
 
 JSON Schema patterns are ECMAScript regular expressions, but they are
@@ -5,11 +6,14 @@ evaluated by Python's ``re`` here. The two engines disagree on ``$``
 (Python also matches before a final newline) and ``.`` (line
 terminators). These tests run every pattern in both engines, so a
 pattern that behaves differently is caught before an attacker finds it.
+Without ``node`` the portability test is skipped, unless ``DPP_REQUIRE_NODE``
+is set, in which case it fails (use that in CI).
 """
 
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -18,7 +22,7 @@ import jsonschema
 import pytest
 
 SPEC = Path(__file__).resolve().parents[2] / "spec"
-VECTORS = Path(__file__).parent / "fixtures" / "vectors" / "formats-v1.json"
+VECTORS = SPEC / "testvectors" / "formats-v1.json"
 
 MANIFEST = json.loads((SPEC / "manifest-schema.json").read_text(encoding="utf-8"))
 COLLECTION = json.loads(
@@ -86,9 +90,13 @@ def _corpus() -> list[str]:
     return sorted(corpus)
 
 
-@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
 def test_patterns_agree_between_python_and_ecmascript():
     import re
+
+    if shutil.which("node") is None:
+        if os.environ.get("DPP_REQUIRE_NODE"):
+            pytest.fail("node is required (DPP_REQUIRE_NODE is set) but not installed")
+        pytest.skip("node not installed; set DPP_REQUIRE_NODE=1 to make this a failure")
 
     patterns, corpus = _all_patterns(), _corpus()
     script = (
