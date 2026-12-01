@@ -9,6 +9,9 @@ This is the verify-only part of the DPP ecosystem. Signing and manifest
 generation are not in the browser. The command-line tool (`cli/`, `dpp verify`)
 is the complete verifier.
 
+The demo is published at
+<https://maucworks.github.io/data-provenance-protocol/>.
+
 Licence: MIT (see `LICENSE`). The specification and the shared test vectors
 in `../spec/` are CC0 and keep their own terms.
 
