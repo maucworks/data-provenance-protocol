@@ -262,19 +262,29 @@ def _check_sources(
     results: list[dict[str, Any]] = []
     sources = manifest["sources"]
     names = [source["name"] for source in sources]
+    keys = [fold(name) for name in names]
+    duplicates = {key for key in keys if keys.count(key) > 1}
+    if duplicates:
+        results.append(
+            {
+                "check": "sources: unique names",
+                "ok": False,
+                "detail": "duplicate source name under the path case-folding rule",
+            }
+        )
     for kind, supplied in (("--response", opts.responses), ("--server-manifest", opts.server_manifests)):
         for name in supplied:
             if name not in names:
                 results.append(
                     {"check": f"{kind} {name}", "ok": False, "detail": "no source with this name"}
                 )
-            elif names.count(name) > 1:
+            elif fold(name) in duplicates:
                 results.append(
                     {"check": f"{kind} {name}", "ok": False, "detail": "source name is ambiguous"}
                 )
     for source in sources:
         name = source["name"]
-        if names.count(name) > 1:
+        if fold(name) in duplicates:
             continue
         label = f"source {name}"
         body = opts.responses.get(name)

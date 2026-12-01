@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { computeManifestId, toHex } from "../src/canonical";
 import { parseCaseFoldingText } from "../src/casefold";
-import { overallOutcome, serializeReport, verifyDelivery, type Check, type DeliveryInput, type SuppliedFile } from "../src/verify";
+import { overallOutcome, serializeReport, summarizeChecks, verifyDelivery, type Check, type DeliveryInput, type SuppliedFile } from "../src/verify";
 import { examplesDir, fileOf, readExample, vectorsDir } from "./helpers";
 
 const enc = (s: string) => new TextEncoder().encode(s);
@@ -59,6 +59,59 @@ function find(checks: readonly Check[], prefix: string): Check {
   return found;
 }
 
+describe("summarizeChecks", () => {
+  const check = (id: string, outcome: Check["outcome"]): Check => ({ id, label: id, outcome });
+
+  it("treats a signature-only gap as a consistent delivery", () => {
+    const summary = summarizeChecks([
+      check("schema", "pass"),
+      check("signature", "unverifiable"),
+      check("chain", "not-requested"),
+    ]);
+    expect(summary).toEqual({
+      passed: 1,
+      failed: 0,
+      unchecked: 1,
+      notRequested: 1,
+      signatureOnly: true,
+    });
+  });
+
+  it("does not call it signature-only when another check is unchecked", () => {
+    const summary = summarizeChecks([
+      check("schema", "pass"),
+      check("signature", "unverifiable"),
+      check("artifact:missing.txt", "unverifiable"),
+    ]);
+    expect(summary.signatureOnly).toBe(false);
+    expect(summary.unchecked).toBe(2);
+  });
+
+  it("does not call it signature-only when a check fails", () => {
+    const summary = summarizeChecks([
+      check("signature", "unverifiable"),
+      check("artifact:a.txt", "fail"),
+    ]);
+    expect(summary.signatureOnly).toBe(false);
+    expect(summary.failed).toBe(1);
+  });
+
+  it("counts a verified report and ignores not-requested checks", () => {
+    const summary = summarizeChecks([
+      check("schema", "pass"),
+      check("artifact:a.txt", "pass"),
+      check("chain", "not-requested"),
+    ]);
+    expect(summary).toEqual({
+      passed: 2,
+      failed: 0,
+      unchecked: 0,
+      notRequested: 1,
+      signatureOnly: true,
+    });
+  });
+});
+
 describe("verifyDelivery: the worked example of the specification", () => {
   it("passes every check except the signature, so the verdict is incomplete", async () => {
     const manifest = JSON.parse(
@@ -78,6 +131,7 @@ describe("verifyDelivery: the worked example of the specification", () => {
       ["chain", "not-requested"],
     ]);
     expect(report.outcome).toBe("incomplete");
+    expect(summarizeChecks(report.checks).signatureOnly).toBe(true);
     expect(report.signer).toEqual({ backend: "gpg", keyId: "0123456789abcdef0123456789abcdef01234567", signedBy: "Example Org" });
   });
 });
@@ -471,6 +525,28 @@ describe("verifyDelivery: collection manifests", () => {
     const report = await verifyDelivery({ manifest: manifestFile(m), files: [fileOf('{"x":2}', "Kadaster")], predecessors: [] });
     expect(find(report.checks, "source:Kadaster").outcome).toBe("fail");
     expect(report.outcome).toBe("failed");
+  });
+
+  it("fails source names that are duplicates under the path case-folding rule", async () => {
+    const m = await collection('{"x":1}');
+    const sources = m.sources as Record<string, unknown>[];
+    sources.push({ ...sources[0], name: "kadaster" });
+    m.manifest_id = await computeManifestId(m);
+    const report = await verifyDelivery({ manifest: manifestFile(m), files: [], predecessors: [] });
+    expect(report.outcome).toBe("failed");
+    expect(find(report.checks, "source:Kadaster").outcome).toBe("fail");
+    expect(find(report.checks, "source:kadaster").outcome).toBe("fail");
+  });
+
+  it("marks a source name that is not a valid relative path as unverifiable", async () => {
+    const m = await collection('{"x":1}');
+    (m.sources as Record<string, unknown>[])[0].name = "Kadaster:API";
+    m.manifest_id = await computeManifestId(m);
+    const report = await verifyDelivery({ manifest: manifestFile(m), files: [], predecessors: [] });
+    const check = find(report.checks, "source:Kadaster:API");
+    expect(check.outcome).toBe("unverifiable");
+    expect(check.detail).toMatch(/not a valid relative path/);
+    expect(report.outcome).toBe("incomplete");
   });
 
   it("fails a body with the wrong response_size", async () => {

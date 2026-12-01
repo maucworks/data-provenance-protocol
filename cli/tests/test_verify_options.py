@@ -142,6 +142,30 @@ def test_unknown_source_name_fails(example_keyring: Path, work: Path):
     ) == 1
 
 
+def test_duplicate_source_names_fail_under_case_folding():
+    manifest = {
+        "sources": [
+            {
+                "name": "Data",
+                "url": "https://example.org/a",
+                "fetch_time": "2026-06-23T10:00:00Z",
+                "response_hash": "sha256:" + "0" * 64,
+            },
+            {
+                "name": "data",
+                "url": "https://example.org/b",
+                "fetch_time": "2026-06-23T10:00:01Z",
+                "response_hash": "sha256:" + "0" * 64,
+            },
+        ]
+    }
+    results = cli._check_sources(manifest, cli.Options(root=Path("/")))
+    assert any(
+        result["check"] == "sources: unique names" and result["ok"] is False
+        for result in results
+    )
+
+
 def test_name_path_argument_needs_both_parts():
     with pytest.raises(SystemExit):
         run("verify", "x.json", "--response", "no-equals-sign")

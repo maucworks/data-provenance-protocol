@@ -116,6 +116,8 @@ A DPP manifest is a JSON document ({{RFC8259}}) with the following structure. Th
 
 ## Artifact object
 
+`artifacts` is an array of artifact objects, one per file. The protocol sets no limit on the number of entries; a verifier processes every one.
+
 | Field | Type   | Description                                 |
 |-------|--------|---------------------------------------------|
 | path  | string | Relative path within the delivery           |
@@ -150,9 +152,7 @@ A verifier MUST open each path relative to the delivery root without following a
 
 ### Artifact size
 
-`size` is the number of bytes in the file as stored, an unsigned integer from 0 to 2\^53 - 1. It is compared with the number of bytes the verifier actually read while hashing, not with a size reported by the file system. A verifier MUST NOT read more than `size` + 1 bytes of a file; reading that last byte already proves the mismatch.
-
-Numbers in a manifest are interpreted as IEEE 754 double-precision values ({{RFC7493}}). The size `6`, `6.0` and `6e0` are therefore the same value and canonicalize to the same bytes. A value that is not an integer, is negative, or exceeds 2\^53 - 1 is invalid. `response_size` follows the same rule.
+`size` is the number of bytes in the file as stored: a number whose value is a non-negative integer no greater than 2\^53 - 1. The values `6`, `6.0` and `6e0` are therefore the same value and canonicalize to the same bytes. `response_size` follows the same rule. `size` is compared with the number of bytes the verifier actually read while hashing, not with a size reported by the file system. A verifier MUST NOT read more than `size` + 1 bytes of a file; reading that last byte already proves the mismatch.
 
 ### Encodings
 
@@ -204,12 +204,14 @@ Where `SHA-256` is the hash function of {{RFC6234}} and `canonical_manifest` is 
 -   strings escaped as in ECMAScript `JSON.stringify`: `\"`, `\\`, `\b \f \n \r \t`, other control characters below U+0020 as lowercase `\u00xx`; every other character, including `/`, U+007F, U+2028 and non-ASCII text, is emitted unescaped,
 -   numbers serialized as ECMAScript `Number.prototype.toString` (shortest round-trip digits; `1e+21`, `1e-7`, `100`; `-0` becomes `0`).
 
-DPP restricts JCS input further. A manifest MUST NOT contain:
+Numbers are interpreted as IEEE 754 double-precision values ({{RFC7493}}). DPP restricts JCS input further. A manifest MUST NOT contain:
 
--   an integer whose absolute value exceeds 2\^53 - 1,
+-   an integer token whose absolute value exceeds 2\^53 - 1,
 -   a non-finite number,
 -   a string with a lone surrogate,
 -   duplicate object keys.
+
+An integer token is a number written without a fraction and without an exponent (for example `42`, `-7`, `0`). A number with a fraction or an exponent (`1.0`, `6e0`, `1e21`) is not an integer token: it MUST be a finite IEEE 754 double and is canonicalized as {{RFC8785}} requires. Thus `1e21` and `1e30` are valid, and `9007199254740992` is not.
 
 Duplicate keys and lone surrogates are judged after JSON unescaping, and apply to object keys as well as string values. A manifest file MUST be encoded as UTF-8 without a byte order mark. A verifier MUST reject such a manifest. Implementations in languages that distinguish integers from floats MUST treat `1.0` and `1` as the same number (both serialize as `1`).
 
@@ -419,7 +421,7 @@ Verification checks both layers. Result: "This data is authentic (Kadaster) and 
 
 A collection manifest has no `artifacts`. Steps 1 to 4 of "Verification" apply unchanged. In place of step 5, for each entry of `sources`:
 
-1.  If the caller supplies the response body that was fetched, compute its hash with the algorithm named in `response_hash`, compare it, and check `response_size` if present. A mismatch is a **fail**.
+1.  If the caller supplies the response body that was fetched, compute its hash with the algorithm named in `response_hash`, compare it, and check `response_size` if present. A mismatch is a **fail**. The body is matched to the source by `name`, interpreted as a relative path under the artifact path rules. `name` values MUST be unique within a manifest, compared under the same case-folding rule as artifact paths; a duplicate name is a **fail**. A verifier MUST report which supplied body it used for each source. A name that is not a valid relative path cannot be matched by name; that source is **unverifiable** unless the caller identifies the body by other means.
 2.  If no body is supplied, the entry is **unverifiable**. The manifest proves that the collector recorded this hash, not that the source ever served it.
 3.  If `server_manifest` is present, it is the `manifest_id` of the source's own manifest. When the caller supplies that manifest, verify it as a server-side manifest and check that its recomputed `manifest_id` equals the value. When it is not supplied, the entry is **unverifiable**.
 

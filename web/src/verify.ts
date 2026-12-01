@@ -77,6 +77,34 @@ export function overallOutcome(checks: readonly Check[]): Verdict {
   return "verified";
 }
 
+export interface CheckSummary {
+  readonly passed: number;
+  readonly failed: number;
+  readonly unchecked: number;
+  readonly notRequested: number;
+  /**
+   * True when nothing failed and every check that could not be performed is a
+   * signature. The delivery (manifest and files) is then consistent, and the
+   * signature is the only gap and the only reason the verdict is incomplete.
+   */
+  readonly signatureOnly: boolean;
+}
+
+export function summarizeChecks(checks: readonly Check[]): CheckSummary {
+  const count = (outcome: Outcome): number =>
+    checks.filter((check) => check.outcome === outcome).length;
+  const failed = count("fail");
+  return {
+    passed: count("pass"),
+    failed,
+    unchecked: count("unverifiable"),
+    notRequested: count("not-requested"),
+    signatureOnly:
+      failed === 0 &&
+      checks.every((check) => check.outcome !== "unverifiable" || check.id.endsWith("signature")),
+  };
+}
+
 type Parsed = { ok: true; value: Record<string, unknown> } | { ok: false; error: string };
 
 export async function parseManifest(blob: Blob): Promise<Parsed> {
@@ -295,23 +323,32 @@ async function artifactChecks(
   return checks;
 }
 
-/** Collection manifests (spec, "Collection verification"). Bodies are matched by file name = source name. */
+/**
+ * Collection manifests (spec, "Collection verification"). A source `name` is
+ * the relative path of the supplied response body; names must be unique under
+ * the path case-folding rule.
+ */
 async function sourceChecks(
   sources: readonly Record<string, unknown>[],
   files: FileIndex,
+  table: FoldTable,
 ): Promise<Check[]> {
   const checks: Check[] = [];
+  const keys = sources.map((source) => collisionKey(source.name as string, table));
   const counts = new Map<string, number>();
-  for (const source of sources) {
-    const name = source.name as string;
-    counts.set(name, (counts.get(name) ?? 0) + 1);
-  }
-  for (const source of sources) {
+  for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1);
+  for (let index = 0; index < sources.length; index++) {
+    const source = sources[index];
     const name = source.name as string;
     const id = `source:${name}`;
     const label = `Source: ${name}`;
-    if ((counts.get(name) ?? 0) > 1) {
-      checks.push(unverifiable(id, label, "source name is ambiguous; the response body cannot be matched"));
+    if ((counts.get(keys[index]) ?? 0) > 1) {
+      checks.push(fail(id, label, "source name is duplicate; names must be unique under the path rules"));
+      continue;
+    }
+    const pathIssue = pathProblem(name);
+    if (pathIssue !== null) {
+      checks.push(unverifiable(id, label, `source name is not a valid relative path: ${pathIssue}`));
       continue;
     }
     const matches = files.byPath.get(sameFileKey(name)) ?? [];
@@ -451,7 +488,7 @@ export async function verifyDelivery(
     } else if (schemaIdOf(manifest) === COLLECTION_SCHEMA_ID) {
       const sources = manifest.sources as Record<string, unknown>[];
       for (const source of sources) referenced.add(sameFileKey(source.name as string));
-      checks.push(...(await sourceChecks(sources, files)));
+      checks.push(...(await sourceChecks(sources, files, table)));
     }
   }
 

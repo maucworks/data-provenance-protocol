@@ -1,6 +1,7 @@
 import { entriesFromDrop, filesFromEntries, filesFromInput } from "./intake";
 import {
   serializeReport,
+  summarizeChecks,
   verifyDelivery,
   type Check,
   type Outcome,
@@ -141,6 +142,7 @@ function renderChecks(checks: readonly Check[]): void {
 
 function renderReport(report: Report | null): void {
   const verdict = el("verdict");
+  const summary = el("verdict-summary");
   const explanation = el("verdict-explanation");
   const signerHeading = el("signer-heading");
   const signer = el("signer");
@@ -150,6 +152,7 @@ function renderReport(report: Report | null): void {
   if (report === null) {
     verdict.className = "verdict";
     verdict.textContent = "Select a manifest to start.";
+    summary.textContent = "";
     explanation.textContent = "";
     el("checks").replaceChildren();
     signerHeading.hidden = true;
@@ -159,9 +162,20 @@ function renderReport(report: Report | null): void {
     return;
   }
 
+  const counts = summarizeChecks(report.checks);
   verdict.className = `verdict verdict-${report.outcome}`;
   verdict.textContent = `${VERDICT_ICON[report.outcome]} ${VERDICT_TEXT[report.outcome]}`;
-  explanation.textContent = VERDICT_EXPLANATION[report.outcome];
+  const parts = [
+    `${counts.passed} passed`,
+    `${counts.failed} failed`,
+    `${counts.unchecked} not checked`,
+  ];
+  if (counts.notRequested > 0) parts.push(`${counts.notRequested} not requested`);
+  summary.textContent = `Checks: ${parts.join(", ")}.`;
+  explanation.textContent =
+    counts.signatureOnly && report.outcome === "incomplete"
+      ? "The manifest and the supplied files agree. The signature is the only part not checked here; run dpp verify to check it."
+      : VERDICT_EXPLANATION[report.outcome];
   renderChecks(report.checks);
 
   signerHeading.hidden = report.signer === null;

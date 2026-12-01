@@ -63,6 +63,20 @@ Because signatures are never checked in the browser, a signed manifest
 cannot reach **Verified** here. That is intended: the page does not turn an
 unchecked signature into a pass.
 
+### How to read the result
+
+The result has two layers: the overall verdict, and the check list below it.
+The line under the verdict counts passed, failed, not-checked and
+not-requested checks. The list shows each check with its outcome and, when
+it failed or could not be performed, the reason.
+
+For the signed manifest in `spec/examples/`, every check passes except
+`Signature`, which is not checked in the browser. The overall verdict is
+**Incomplete**, but the manifest and the supplied files are consistent. The
+explanation says so, and the check list shows which part is missing. This is
+the intended result: the page never turns an unchecked signature into a
+pass. Run `dpp verify` to check the signature.
+
 ### Signature statuses
 
 | Backend | Status in this page | Where it is checked |
@@ -87,6 +101,11 @@ path:
 - A file that is not referenced by the manifest is listed as a note and
   ignored.
 - A missing file is a **fail**.
+- For a collection manifest, a source's `name` is also the relative path of
+  the supplied response body. Names must be unique under the path
+  case-folding rule. A duplicate name is a **fail**; a name that is not a
+  valid relative path is **not checked**, because it cannot be matched by
+  name.
 - The symbolic-link rule of the specification cannot apply to blobs. The page
   never follows links, because it never sees a file system.
 

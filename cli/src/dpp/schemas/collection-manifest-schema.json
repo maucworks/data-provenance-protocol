@@ -72,7 +72,7 @@
       "properties": {
         "name": {
           "type": "string",
-          "description": "Human-readable source name"
+          "description": "Source name; also the relative path of the supplied response body"
         },
         "url": {
           "type": "string",
