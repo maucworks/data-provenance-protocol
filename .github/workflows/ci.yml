@@ -129,6 +129,12 @@ jobs:
           python build-draft.py
           git diff --exit-code -- draft/ || (echo "draft/ is stale: run build-draft.py and commit" && exit 1)
 
+      - name: Rebuild the normative index and check it is current
+        working-directory: spec
+        run: |
+          python build-requirements.py
+          git diff --exit-code -- requirements.json || (echo "requirements.json is stale: run build-requirements.py and commit" && exit 1)
+
       - name: kramdown-rfc and xml2rfc
         working-directory: spec
         run: |

@@ -1,0 +1,52 @@
+# Data Provenance Protocol (DPP)
+
+> DPP records the provenance of data in a signed manifest: a list of files
+> with their paths, sizes and SHA-256 hashes, a manifest hash, and one
+> signature. A recipient verifies the delivery offline, without contacting
+> the source or a platform.
+
+This file indexes the normative material for an LLM agent or any other
+automated reader. The specification source is authoritative. The schemas
+and the test vectors are normative. The examples are informative.
+
+Raw base for the links below:
+`https://raw.githubusercontent.com/maucworks/data-provenance-protocol/main/spec/`
+
+## Read in this order
+
+- [Specification](dpp-specification.org): the normative text (Org mode).
+- [Internet-Draft](draft/draft-dpp-data-provenance-00.md): generated rendering
+  of the same text, easier to read.
+- [Manifest schema](manifest-schema.json): field grammar for `dpp/1.0`.
+- [Collection schema](collection-manifest-schema.json): field grammar for
+  `dpp-collection/1.0`.
+- [Format vectors](testvectors/formats-v1.json): accept and reject values per
+  field.
+- [Canonicalization vectors](testvectors/canonicalization-v1.json): RFC 8785
+  (JCS) with the DPP restrictions, and complete manifest vectors.
+- [Case-folding vectors](testvectors/casefold-v1.json) and
+  [table](testvectors/casefold-15.0.0.json): path collision keys.
+- [Normative index](requirements.json): every paragraph with an RFC 2119
+  keyword, with a content-derived id.
+- [Examples](examples/): signed manifests and their files (informative).
+- [CLI](../cli/README.md): reference implementation, exit codes and JSON
+  output.
+
+## Rules for an implementation
+
+- Verify against the test vectors. Do not infer the rules from the examples.
+- A check that cannot be performed is `unverifiable`. It is never a pass.
+  The overall result is `failed` if any check fails, `incomplete` if none
+  fails but at least one is unverifiable, and `verified` otherwise.
+- `manifest_id` is the SHA-256 of the canonical manifest without
+  `manifest_id` and `signature`.
+- Do not use the runtime's Unicode case folding. Apply the published table,
+  and use `key(path) = NFC(fold(NFC(path)))`.
+- Do not repair input. Reject the manifest on the first violation.
+
+## Versions
+
+- Protocol `dpp/1.0`; collection `dpp-collection/1.0`.
+- Canonicalization: RFC 8785 (JCS), with the number rules of RFC 7493.
+- Unicode 15.0.0, CaseFolding statuses C and F.
+- Timestamps: exactly `YYYY-MM-DDTHH:MM:SSZ`, UTC, 1970 to 9999.

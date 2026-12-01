@@ -1,0 +1,298 @@
+{
+  "$id": "https://maucworks.github.io/data-provenance-protocol/spec/requirements.json",
+  "title": "Normative statements in the DPP specification",
+  "description": "Generated from dpp-specification.org by build-requirements.py. Each entry is a paragraph or list that contains an RFC 2119 keyword. The id is derived from the section path and the text, so it changes only when the statement changes. The specification text remains the normative source; this file is an index.",
+  "source": "dpp-specification.org",
+  "keywords": [
+    "MUST NOT",
+    "MUST",
+    "SHALL NOT",
+    "SHALL",
+    "SHOULD NOT",
+    "SHOULD",
+    "MAY",
+    "REQUIRED",
+    "NOT RECOMMENDED"
+  ],
+  "count": 27,
+  "requirements": [
+    {
+      "id": "R-51afe91c8fe2",
+      "section": "Manifest format > Artifact object > Artifact paths",
+      "line": 123,
+      "normative": true,
+      "keywords": [
+        "MUST",
+        "MUST NOT"
+      ],
+      "text": "=path= is a relative path of one or more segments separated by =/=. Every segment MUST be non-empty. A path MUST NOT contain: - a leading =/=, an empty segment (=//=), or a segment equal to =.= or =..=, - the characters =\\=, =:=, =*=, =?=, =\"=, =<=, =>= or =|=, - control characters (U+0000 to U+001F) or DEL (U+007F), - a segment that ends in =.= or a space, - a segment whose name before its first =.= equals a Windows device name (=CON=, =PRN=, =AUX=, =NUL=, =COM1= to =COM9=, =LPT1= to =LPT9=), in any letter case."
+    },
+    {
+      "id": "R-c756b3695e55",
+      "section": "Manifest format > Artifact object > Artifact paths",
+      "line": 135,
+      "normative": true,
+      "keywords": [
+        "MUST",
+        "MUST NOT"
+      ],
+      "text": "A path MUST be in Unicode Normalization Form C, MUST NOT exceed 1024 bytes in UTF-8, and no segment may exceed 255 bytes in UTF-8. Lengths are counted in bytes because file systems limit names in bytes or in UTF-16 code units, not in characters."
+    },
+    {
+      "id": "R-38d7f6b636ef",
+      "section": "Manifest format > Artifact object > Artifact paths",
+      "line": 147,
+      "normative": true,
+      "keywords": [
+        "MUST",
+        "MUST NOT"
+      ],
+      "text": "and =fold= is full Unicode case folding with the statuses C and F of the CaseFolding data file for Unicode 15.0.0 (=CaseFolding-15.0.0.txt=, SHA-256 =cdd49e55eae3bbf1f0a3f6580c974a0263cb86a6a08daa10fbf705b4808a56f7=). Status S (simple) and T (Turkic) are not used. The result of folding is normalized to NFC again, because some folded targets are not in NFC (for example U+1E96 folds to =h= followed by U+0331). Keys are compared as exact code point sequences. The mapping is published as =spec/testvectors/casefold-15.0.0.json=, derived from that file. An implementation MUST apply this table and MUST NOT use the case folding of its runtime library, because runtimes ship different Unicode data. Both members of a colliding pair fail, because either could overwrite the other on a case-insensitive file system."
+    },
+    {
+      "id": "R-c08e1f840b4d",
+      "section": "Manifest format > Artifact object > Artifact paths",
+      "line": 166,
+      "normative": true,
+      "keywords": [
+        "MUST"
+      ],
+      "text": "The schemas enforce the character rules. NFC, the byte lengths, and the uniqueness rules are verifier checks. A verifier MUST vet every path of a manifest before it reads any file."
+    },
+    {
+      "id": "R-959dd6a0071a",
+      "section": "Manifest format > Artifact object > Artifact paths",
+      "line": 170,
+      "normative": true,
+      "keywords": [
+        "MUST"
+      ],
+      "text": "A verifier MUST open each path relative to the delivery root without following a symbolic link in any component, and MUST fail the artifact if a component is a symbolic link, whether it points outside the root or not. It MUST read from nothing but a regular file. Check and open MUST be one operation: a verifier that first tests a path and then opens it can be raced by a change to the file system in between (on POSIX systems, open every component with =O_NOFOLLOW= relative to the directory handle of the previous one)."
+    },
+    {
+      "id": "R-6b7ae811af1b",
+      "section": "Manifest format > Artifact object > Artifact size",
+      "line": 181,
+      "normative": true,
+      "keywords": [
+        "MUST NOT"
+      ],
+      "text": "=size= is the number of bytes in the file as stored: a number whose value is a non-negative integer no greater than 2^53 - 1. The values =6=, =6.0= and =6e0= are therefore the same value and canonicalize to the same bytes. =response_size= follows the same rule. =size= is compared with the number of bytes the verifier actually read while hashing, not with a size reported by the file system. A verifier MUST NOT read more than =size= + 1 bytes of a file; reading that last byte already proves the mismatch."
+    },
+    {
+      "id": "R-07f6763173dd",
+      "section": "Manifest format > Artifact object > Encodings",
+      "line": 192,
+      "normative": true,
+      "keywords": [
+        "MUST"
+      ],
+      "text": "- Hash values are lowercase hexadecimal in ASCII: 64 characters for =sha256= and 128 for =sha512=. The algorithm name is lowercase. A hash covers the raw bytes of the file, with no newline conversion. - Base64 values (=signature.value= for =gpg= and =pkcs7=) use the standard alphabet of RFC 4648 section 4, with padding, and without line breaks or other characters. A verifier MUST reject a value that does not decode strictly. - Key identifiers (=key_id=) are lowercase hexadecimal. - A manifest is UTF-8 without a byte order mark."
+    },
+    {
+      "id": "R-70cd3e17705f",
+      "section": "Manifest format > Timestamps",
+      "line": 229,
+      "normative": true,
+      "keywords": [
+        "MUST"
+      ],
+      "text": "Month, day, hour, minute and second MUST be in range for their calendar. The schemas enforce the ranges, including the number of days of each month, except for 29 February in a year that is not a leap year. A verifier MUST reject that date, and MUST reject any value that does not match this form, whether or not it implements JSON Schema =format= assertions. A timestamp is never converted to a number of seconds since 1970 for verification, so the limits of a 32-bit =time_t= do not apply."
+    },
+    {
+      "id": "R-8a22476cd3e9",
+      "section": "Manifest format > Manifest hash calculation",
+      "line": 264,
+      "normative": true,
+      "keywords": [
+        "MUST NOT"
+      ],
+      "text": "Numbers are interpreted as IEEE 754 double-precision values (RFC 7493). DPP restricts JCS input further. A manifest MUST NOT contain: - an integer token whose absolute value exceeds 2^53 - 1, - a non-finite number, - a string with a lone surrogate, - duplicate object keys."
+    },
+    {
+      "id": "R-1f8abe3f2474",
+      "section": "Manifest format > Manifest hash calculation",
+      "line": 272,
+      "normative": true,
+      "keywords": [
+        "MUST"
+      ],
+      "text": "An integer token is a number written without a fraction and without an exponent (for example =42=, =-7=, =0=). A number with a fraction or an exponent (=1.0=, =6e0=, =1e21=) is not an integer token: it MUST be a finite IEEE 754 double and is canonicalized as RFC 8785 requires. Thus =1e21= and =1e30= are valid, and =9007199254740992= is not."
+    },
+    {
+      "id": "R-521ce49991bc",
+      "section": "Manifest format > Manifest hash calculation",
+      "line": 278,
+      "normative": true,
+      "keywords": [
+        "MUST"
+      ],
+      "text": "Duplicate keys and lone surrogates are judged after JSON unescaping, and apply to object keys as well as string values. A manifest file MUST be encoded as UTF-8 without a byte order mark. A verifier MUST reject such a manifest. Implementations in languages that distinguish integers from floats MUST treat =1.0= and =1= as the same number (both serialize as =1=)."
+    },
+    {
+      "id": "R-f6714aaf47a2",
+      "section": "Manifest format > Manifest hash calculation",
+      "line": 290,
+      "normative": true,
+      "keywords": [
+        "MUST"
+      ],
+      "text": "The canonical serialization is the byte string that is hashed. Any deviation (key order, whitespace, escaping, number format) yields a different hash and breaks verification. The shared test vectors (=canonicalization-v1.json=) are normative for edge cases; an implementation MUST reproduce all of them."
+    },
+    {
+      "id": "R-048ad3115781",
+      "section": "Signing > Key identity and trust",
+      "line": 324,
+      "normative": true,
+      "keywords": [
+        "MUST"
+      ],
+      "text": "A verifier MUST report the signing identity it established, so the recipient can apply its own policy. A signature that is valid but whose key the recipient has no basis to trust is a valid signature from an unknown signer, not a failure and not an endorsement."
+    },
+    {
+      "id": "R-767fa3150e1f",
+      "section": "Signing > GPG (GnuPG)",
+      "line": 334,
+      "normative": true,
+      "keywords": [
+        "MUST NOT",
+        "MUST"
+      ],
+      "text": "- =value=: base64 of an ASCII-armored *detached* OpenPGP signature (RFC 9580) over the canonical bytes. - =key_id=: the fingerprint, in hexadecimal, of the key that made the signature. This is the signing key itself, which may be a subkey, and not the fingerprint of its primary key. It has 40 characters (OpenPGP v4 keys) or 64 characters (v6 keys). Short and long key IDs MUST NOT be used (they can be forged by collision). It is written in lowercase hexadecimal. A verifier MUST reject a signature whose signing-key fingerprint differs from =key_id=, or when no fingerprint can be established. - The signature digest MUST be SHA-256 or stronger. - A signature made by an expired or revoked key is a *fail* when the verifier can see the expiry or revocation. Whether to accept it nonetheless is a matter of trust policy. - Obtaining the public key is out of band. A verifier that does not have it reports *unverifiable*."
+    },
+    {
+      "id": "R-c5d71670b715",
+      "section": "Signing > PKCS#7 (X.509)",
+      "line": 357,
+      "normative": true,
+      "keywords": [
+        "MUST"
+      ],
+      "text": "- =value=: base64 of a DER-encoded CMS =SignedData= structure (RFC 5652, PKCS#7), *detached*, with the signer certificate embedded, over the canonical bytes. - =key_id=: the SHA-256 fingerprint of the DER-encoded signer certificate, 64 lowercase hexadecimal characters, compared in full. A verifier MUST reject a signature whose embedded certificate fingerprint differs from =key_id=, and MUST reject an empty =key_id=. - The signature digest MUST be SHA-256 or stronger."
+    },
+    {
+      "id": "R-8c2195ff55f7",
+      "section": "Signing > Sigstore (keyless), informative",
+      "line": 386,
+      "normative": false,
+      "keywords": [
+        "MUST",
+        "MUST NOT"
+      ],
+      "text": "Intended shape of a future normative definition: - =value=: a Sigstore bundle (JSON, version 0.3 or later) as a string, not base64. - =key_id=: =<identity>|<issuer>=, where the identity is the SAN of the Fulcio certificate and the issuer is its OIDC issuer, both read from the certificate. It is a claim; the recipient's trust policy decides which identities are acceptable (see \"Key identity and trust\"). - Because the certificate lives only minutes, later verification relies on the Rekor inclusion proof and the trusted root of the signing era. Offline verification MUST be reported as such and MUST NOT be presented as equivalent to online verification."
+    },
+    {
+      "id": "R-b1c293a7a725",
+      "section": "Signing > One signature per manifest",
+      "line": 401,
+      "normative": true,
+      "keywords": [
+        "MUST"
+      ],
+      "text": "A DPP manifest has exactly one =signature= object and one =signed_by= identifier: one manifest, one signer, one package. The =signature= field MUST be an object; an array is invalid."
+    },
+    {
+      "id": "R-0a7db531b022",
+      "section": "Verification",
+      "line": 421,
+      "normative": true,
+      "keywords": [
+        "MUST NOT",
+        "SHOULD NOT",
+        "SHOULD"
+      ],
+      "text": "The overall result is *failed* if any check fails, *incomplete* if no check fails but at least one is unverifiable, and *verified* if every check passes. An implementation MUST NOT turn *unverifiable* into *pass*, and SHOULD NOT turn it into *fail*. A check the caller did not request (for example chain verification) is not performed and does not affect the result; a verifier SHOULD list it as \"not checked\". Invalid input is always a *fail* with a report, never a crash."
+    },
+    {
+      "id": "R-8d2175046f8a",
+      "section": "Verification",
+      "line": 429,
+      "normative": true,
+      "keywords": [
+        "MUST",
+        "MUST NOT"
+      ],
+      "text": "Steps, in this order: 1. Parse the manifest JSON. A manifest with duplicate object keys, or violating the input restrictions of \"Manifest hash calculation\", fails. 2. Validate the manifest against the JSON schema named by its =schema= field. A manifest that does not validate, or whose =schema= value is unknown to the verifier, fails. The patterns in the schemas are ECMAScript regular expressions that use lookahead; a verifier whose regular-expression engine lacks lookahead MUST implement the same rules in code. The schemas are necessary but not sufficient: 29 February, normalization and byte lengths of paths, uniqueness and case collisions of paths, agreement of =size= with the file, and the =key_id= rules of each backend are checked by the verifier in the steps below. 3. Rebuild the canonical manifest (without =signature= and =manifest_id=), compute its SHA-256 hash and compare it with =manifest_id=. A verifier MUST recompute and MUST NOT trust the stated value. 4. Verify =signature= against the canonical manifest byte string, following the rules of its backend. An invalid signature, or a signing key that differs from =key_id=, fails. A backend the verifier does not support, or a signing key that the verifier cannot obtain (no public key or certificate available), is *unverifiable*. When the signature is valid, report the established identity (backend and key identity); see \"Key identity and trust\". 5. For each artifact: first vet all paths (see \"Artifact paths\"), then read each file once, computing the hash with the algorithm named in =artifact.hash= and counting the bytes read. Compare the hash, and compare the count with =size= if present. A missing file fails. 6. If =supersedes= is non-null and chain verification is requested: verify the previous manifest as described in \"Chaining\". 7. If the manifest is a collection manifest (=dpp-collection/1.0=), apply \"Collection verification\" instead of step 5."
+    },
+    {
+      "id": "R-59a805d97909",
+      "section": "Chaining",
+      "line": 509,
+      "normative": true,
+      "keywords": [
+        "MUST"
+      ],
+      "text": "A predecessor MUST be a =dpp/1.0= manifest: collection manifests have no =supersedes= field and cannot be chained. A predecessor that is supplied but is not a valid, correctly signed manifest is a *fail*."
+    },
+    {
+      "id": "R-a32b79d01cf9",
+      "section": "Chaining",
+      "line": 513,
+      "normative": true,
+      "keywords": [
+        "MUST"
+      ],
+      "text": "A verifier MUST terminate on a cyclic or unbounded chain, and MUST fail it when it detects a cycle."
+    },
+    {
+      "id": "R-b9587d222b96",
+      "section": "Domain extension model > Extension rules",
+      "line": 554,
+      "normative": true,
+      "keywords": [
+        "MAY"
+      ],
+      "text": "1. Extensions are keyed by domain identifier (=bim-ifc=, =gis-geopackage=) 2. A manifest MAY include multiple extensions from different domains 3. Extensions are JSON objects, fully defined by the domain 4. Verification ignores unknown extensions; they don't break validation 5. Domain-aware verifiers MAY validate extension content"
+    },
+    {
+      "id": "R-70714d9f4349",
+      "section": "Client-side collection manifest > Collection verification",
+      "line": 613,
+      "normative": true,
+      "keywords": [
+        "MUST"
+      ],
+      "text": "A collection manifest has no =artifacts=. Steps 1 to 4 of \"Verification\" apply unchanged. In place of step 5, for each entry of =sources=: 1. If the caller supplies the response body that was fetched, compute its hash with the algorithm named in =response_hash=, compare it, and check =response_size= if present. A mismatch is a *fail*. The body is matched to the source by =name=, interpreted as a relative path under the artifact path rules. =name= values MUST be unique within a manifest, compared under the same case-folding rule as artifact paths; a duplicate name is a *fail*. A verifier MUST report which supplied body it used for each source. A name that is not a valid relative path cannot be matched by name; that source is *unverifiable* unless the caller identifies the body by other means. 2. If no body is supplied, the entry is *unverifiable*. The manifest proves that the collector recorded this hash, not that the source ever served it. 3. If =server_manifest= is present, it is the =manifest_id= of the source's own manifest. When the caller supplies that manifest, verify it as a server-side manifest and check that its recomputed =manifest_id= equals the value. When it is not supplied, the entry is *unverifiable*."
+    },
+    {
+      "id": "R-d0166616a268",
+      "section": "Conformance",
+      "line": 683,
+      "normative": true,
+      "keywords": [
+        "MUST"
+      ],
+      "text": "A conforming DPP implementation MUST: 1. Parse and validate a DPP manifest according to this specification 2. Compute the canonical hash for verification 3. Verify signatures for at least one of the normative backends (GPG or PKCS#7), applying the key-identity rules of \"Signing\" 4. Verify artifact hashes 5. Report verification results (pass, fail or unverifiable per check)"
+    },
+    {
+      "id": "R-f8c15bbc6061",
+      "section": "Conformance",
+      "line": 692,
+      "normative": true,
+      "keywords": [
+        "MAY"
+      ],
+      "text": "A conforming implementation MAY: 1. Support additional signing backends, including Sigstore (informative) 2. Validate domain-specific extensions 3. Handle chaining (supersedes) 4. Support collection manifests (dpp-collection schema)"
+    },
+    {
+      "id": "R-3296ff3016f4",
+      "section": "Appendices > Test keys for the examples",
+      "line": 724,
+      "normative": false,
+      "keywords": [
+        "MUST NOT"
+      ],
+      "text": "The valid manifests in the example directory are signed with throwaway keys made for that purpose. =example-key.pub.asc= is the OpenPGP public key and =example-cert.pem= the X.509 certificate; their private halves were destroyed after signing. They show the file formats and let an implementation verify the examples. They carry no trust and MUST NOT be used for anything else."
+    },
+    {
+      "id": "R-13a531949942",
+      "section": "Appendices > Worked example",
+      "line": 768,
+      "normative": false,
+      "keywords": [
+        "MUST"
+      ],
+      "text": "The SHA-256 of those bytes gives the =manifest_id= shown above. The file =canonicalization-v1.json=, published next to this specification, contains this manifest as the vector =worked-example-in-spec=, with further vectors for escapes, key order, numbers and nesting. The file =formats-v1.json= lists values that each field format MUST accept or reject. An implementation MUST agree with all of them."
+    }
+  ]
+}
