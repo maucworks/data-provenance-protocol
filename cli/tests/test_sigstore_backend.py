@@ -7,6 +7,7 @@ import base64
 import datetime
 import json
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -172,6 +173,7 @@ class TestSigstoreSigning:
         ):
             get_backend("sigstore").sign(b"data")
         argv, kwargs = calls[0]
+        assert argv[:3] == [sys.executable, "-m", "sigstore"]
         assert "secret-token" not in argv
         assert "--identity-token" not in argv
         assert kwargs["env"]["SIGSTORE_IDENTITY_TOKEN"] == "secret-token"

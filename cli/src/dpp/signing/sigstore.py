@@ -22,6 +22,7 @@ import base64
 import json
 import os
 import subprocess
+import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -151,7 +152,7 @@ class SigstoreBackend:
     def _run_sigstore(
         self, args: list[str], extra_env: dict[str, str] | None = None
     ) -> subprocess.CompletedProcess[str]:
-        cmd = ["python", "-m", "sigstore"] + args
+        cmd = [sys.executable, "-m", "sigstore"] + args
         env = {**os.environ, **extra_env} if extra_env else None
         try:
             return subprocess.run(
