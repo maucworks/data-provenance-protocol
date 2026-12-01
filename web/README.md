@@ -10,7 +10,9 @@ generation are not in the browser. The command-line tool (`cli/`, `dpp verify`)
 is the complete verifier.
 
 The demo is published at
-<https://maucworks.github.io/data-provenance-protocol/>.
+<https://maucworks.github.io/data-provenance-protocol/>. Every push to
+`main` builds it and deploys it through the `pages` job in
+`.github/workflows/ci.yml`.
 
 Licence: MIT (see `LICENSE`). The specification and the shared test vectors
 in `../spec/` are CC0 and keep their own terms.
