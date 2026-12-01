@@ -14,7 +14,12 @@ import pytest
 from dpp.manifest import manifest_id, schema_for
 
 SPEC = Path(__file__).resolve().parents[2] / "spec"
-EXAMPLES = sorted((SPEC / "examples").glob("*.json"))
+# The top level holds the schema examples. The Sigstore example sits in its
+# own directory because its body and manifest travel together; include it
+# explicitly so spec changes cannot silently invalidate a real delivery.
+EXAMPLES = sorted((SPEC / "examples").glob("*.json")) + [
+    SPEC / "examples" / "sigstore" / "manifest.json"
+]
 VALID = [p for p in EXAMPLES if not p.name.startswith("invalid-")]
 INVALID = [p for p in EXAMPLES if p.name.startswith("invalid-")]
 

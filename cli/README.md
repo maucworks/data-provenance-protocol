@@ -67,9 +67,16 @@ at it (the PKCS#7 example carries its certificate in the signature).
 
 The `sigstore` backend is off unless `DPP_EXPERIMENTAL_SIGSTORE=1` is set;
 without it a Sigstore signature is `unverifiable`. It needs the extra
-(`pip install -e ".[sigstore]"`) and passes the OIDC token to the `sigstore`
-command through the `SIGSTORE_IDENTITY_TOKEN` environment variable, not on the
-command line. It has not been run against the real Fulcio and Rekor services.
+(`pip install -e ".[sigstore]"`). The OIDC token is read from
+`DPP_SIGSTORE_TOKEN`, `DPP_SIGSTORE_TOKEN_FILE`, `SIGSTORE_IDENTITY_TOKEN` or
+`SIGSTORE_ID_TOKEN`, and passed to the `sigstore` command through the
+environment, not on the command line. The backend runs that command with the
+same interpreter as the CLI.
+
+The backend has been run end to end against the public Fulcio and Rekor
+services with a GitHub Actions workflow identity. `../spec/examples/sigstore/`
+holds the signed manifest and its body; its `README.md` gives the identity,
+the Rekor log index and the verification command.
 
 ## Reproducible installs
 

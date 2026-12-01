@@ -1,0 +1,18 @@
+== versions
+Python 3.12.16
+sigstore 4.6.0
+0.1.0
+== environment
+GITHUB_REF_TYPE=<set>
+GITHUB_ACTIONS=<set>
+GITHUB_SHA=<set>
+GITHUB_REF=<set>
+GITHUB_REF_PROTECTED=<set>
+ACTIONS_ID_TOKEN_REQUEST_TOKEN=<set>
+GITHUB_REF_NAME=<set>
+ACTIONS_ID_TOKEN_REQUEST_URL=<set>
+== sigstore get-identity-token
+token status: 0
+== dpp sign
+sigstore-run/manifest.json: signed with sigstore/https://github.com/maucworks/data-provenance-protocol/.github/workflows/sigstore-run.yml@refs/heads/sigstore-run|https://token.actions.githubusercontent.com (urn:sha256:491202571d35dccd160e25ee527edf0e9350bcc143c5bdc46a9865c0faa7e7e5)
+sign status: 0
