@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Verify a Data Provenance Protocol (DPP) delivery in your browser. Nothing is uploaded."
+    />
+    <title>Verify a DPP delivery</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the verification</a>
+    <header class="site-header">
+      <h1>Verify a DPP delivery</h1>
+      <p>
+        A Data Provenance Protocol (DPP) delivery is a manifest plus the files it describes. This page
+        checks that the files match the manifest, and that the manifest is internally consistent.
+      </p>
+    </header>
+
+    <main id="main">
+      <section class="panel" aria-labelledby="privacy-heading">
+        <h2 id="privacy-heading">Nothing leaves your browser</h2>
+        <p>
+          Verification runs locally with the Web Crypto API. Your files are not uploaded, there is no
+          account and no analytics. Once the page has loaded, it makes no network requests.
+        </p>
+        <p id="secure-context-warning" class="notice" hidden>
+          This page needs a secure context for Web Crypto: open it over https:// (for example GitHub
+          Pages) or from localhost. Verification is disabled here.
+        </p>
+      </section>
+
+      <section class="panel" aria-labelledby="manifest-heading">
+        <h2 id="manifest-heading">1. Manifest</h2>
+        <p id="manifest-help">
+          Choose the manifest file (JSON, schema <code>dpp/1.0</code> or <code>dpp-collection/1.0</code>).
+        </p>
+        <div class="field">
+          <label for="manifest-input">Manifest file</label>
+          <input id="manifest-input" type="file" accept=".json,application/json" aria-describedby="manifest-help manifest-status" />
+        </div>
+        <div class="dropzone" data-zone="manifest" aria-describedby="manifest-status">
+          Or drop the manifest here.
+        </div>
+        <p id="manifest-status" class="status-line">No manifest selected.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="files-heading">
+        <h2 id="files-heading">2. Files</h2>
+        <p id="files-help">
+          Choose the files listed in the manifest, or a folder that contains them. Paths must match the
+          manifest paths relative to the folder you choose. A dropped folder counts the same way.
+        </p>
+        <div class="field">
+          <label for="files-input">Files</label>
+          <input id="files-input" type="file" multiple aria-describedby="files-help" />
+        </div>
+        <div class="field">
+          <label for="folder-input">Folder</label>
+          <input id="folder-input" type="file" webkitdirectory aria-describedby="files-help" />
+        </div>
+        <div class="dropzone" data-zone="files" aria-describedby="files-help">
+          Or drop files or a folder here.
+        </div>
+        <p id="files-status" class="status-line">No files selected.</p>
+        <ul id="file-list" class="file-list" aria-label="Supplied files"></ul>
+      </section>
+
+      <section class="panel" aria-labelledby="chain-heading">
+        <h2 id="chain-heading">3. Predecessors (optional)</h2>
+        <p id="chain-help">
+          To check the <code>supersedes</code> chain, choose the earlier manifests. Without them, chaining is
+          not checked.
+        </p>
+        <div class="field">
+          <label for="predecessor-input">Predecessor manifests</label>
+          <input id="predecessor-input" type="file" multiple accept=".json,application/json" aria-describedby="chain-help" />
+        </div>
+        <p id="predecessor-status" class="status-line">No predecessor manifests selected.</p>
+      </section>
+
+      <div class="actions">
+        <button id="clear-button" type="button">Clear everything</button>
+      </div>
+
+      <section class="panel result" aria-labelledby="result-heading">
+        <h2 id="result-heading">Result</h2>
+        <p id="verdict" class="verdict" role="status" aria-live="polite">Select a manifest to start.</p>
+        <p id="verdict-explanation" class="explanation"></p>
+        <h3>Checks</h3>
+        <ul id="checks" class="checks"></ul>
+        <h3 id="signer-heading" hidden>Signer (claimed, not verified)</h3>
+        <p id="signer" class="explanation"></p>
+        <div id="notes" class="explanation"></div>
+        <p>
+          <button id="download-button" type="button" disabled>Download result as JSON</button>
+        </p>
+      </section>
+
+      <section class="panel" aria-labelledby="limits-heading">
+        <h2 id="limits-heading">What this page does not check</h2>
+        <ul>
+          <li>
+            <strong>GPG and PKCS#7 signatures</strong> are not verified in the browser. The status is
+            "not checked" and the verdict is "incomplete". Run <code>dpp verify</code> from the command line
+            to verify them.
+          </li>
+          <li>
+            <strong>Sigstore signatures</strong> are experimental and CLI-only, so they are also "not checked".
+          </li>
+          <li>
+            <strong>Trust.</strong> A valid signature only shows which key or certificate was used. Whether you
+            trust that signer is your decision.
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Data Provenance Protocol verification demo, MIT License. The specification and the command-line tool
+        are separate projects in the same repository.
+      </p>
+    </footer>
+  </body>
+</html>

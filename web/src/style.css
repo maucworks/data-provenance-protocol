@@ -1,0 +1,247 @@
+:root {
+  color-scheme: light dark;
+  --ink: #1f2937;
+  --muted: #4b5563;
+  --paper: #ffffff;
+  --panel: #f9fafb;
+  --line: #d1d5db;
+  --accent: #1e40af;
+  --focus: #1d4ed8;
+  --pass-ink: #14532d;
+  --pass-bg: #dcfce7;
+  --fail-ink: #7f1d1d;
+  --fail-bg: #fee2e2;
+  --unverified-ink: #713f12;
+  --unverified-bg: #fef3c7;
+  --skipped-ink: #374151;
+  --skipped-bg: #e5e7eb;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #f3f4f6;
+    --muted: #d1d5db;
+    --paper: #111827;
+    --panel: #1f2937;
+    --line: #4b5563;
+    --accent: #93c5fd;
+    --focus: #93c5fd;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -3rem;
+  padding: 0.5rem 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--focus);
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+.site-header,
+main,
+.site-footer {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.site-header h1 {
+  font-size: 1.75rem;
+  margin-bottom: 0.25rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin: 0 0 0.5rem;
+}
+
+h3 {
+  font-size: 1rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+}
+
+label {
+  font-weight: 600;
+}
+
+input[type="file"] {
+  font: inherit;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.375rem;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.dropzone {
+  margin: 0.75rem 0;
+  padding: 1rem;
+  border: 2px dashed var(--line);
+  border-radius: 0.5rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.dropzone.is-over {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.status-line,
+.explanation {
+  color: var(--muted);
+}
+
+.notice {
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--fail-ink);
+  background: var(--fail-bg);
+  color: var(--fail-ink);
+}
+
+.file-list,
+.checks {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+}
+
+.checks li,
+.file-list li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  padding: 0.5rem 0.75rem;
+  margin: 0.375rem 0;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  background: var(--paper);
+}
+
+.badge {
+  display: inline-block;
+  min-width: 9rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-pass {
+  color: var(--pass-ink);
+  background: var(--pass-bg);
+  border: 1px solid var(--pass-ink);
+}
+
+.badge-fail {
+  color: var(--fail-ink);
+  background: var(--fail-bg);
+  border: 2px solid var(--fail-ink);
+}
+
+.badge-unverifiable {
+  color: var(--unverified-ink);
+  background: var(--unverified-bg);
+  border: 1px dashed var(--unverified-ink);
+}
+
+.badge-not-requested {
+  color: var(--skipped-ink);
+  background: var(--skipped-bg);
+  border: 1px solid var(--skipped-ink);
+}
+
+.check-label {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.check-detail {
+  grid-column: 2;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.verdict {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0.25rem 0;
+}
+
+.verdict-verified {
+  color: var(--pass-ink);
+}
+
+.verdict-failed {
+  color: var(--fail-ink);
+}
+
+.verdict-incomplete {
+  color: var(--unverified-ink);
+}
+
+.actions {
+  margin: 1rem 0;
+}
+
+.site-footer {
+  color: var(--muted);
+  font-size: 0.875rem;
+  border-top: 1px solid var(--line);
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
+}

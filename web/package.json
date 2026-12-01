@@ -1,0 +1,30 @@
+{
+  "name": "dpp-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser verification demo for the Data Provenance Protocol (DPP). Verifies a manifest and its files client-side with Web Crypto.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "predev": "node scripts/sync-vectors.mjs && node scripts/generate-validators.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/sync-vectors.mjs && node scripts/generate-validators.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "pretypecheck": "node scripts/generate-validators.mjs",
+    "typecheck": "tsc --noEmit",
+    "pretest": "node scripts/generate-validators.mjs",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
