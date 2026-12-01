@@ -1,0 +1,692 @@
+{
+ "$id": "https://maucworks.github.io/data-provenance-protocol/spec/testvectors/formats-v1.json",
+ "title": "DPP field format test vectors",
+ "description": "Accept (valid=true) and reject (valid=false) vectors per field. 'value' is a JSON value; apply the field's schema rule. Fields: path = artifact.path, created = created/fetch_time, hash = artifact.hash/response_hash, key_id_gpg and key_id_pkcs7 = signature.key_id for that backend, size = artifact.size, manifest_id = manifest_id/supersedes/server_manifest. Rules that no schema pattern can express (NFC, case collisions, byte length, 29 February, file size) are verifier checks and are covered by separate tests. Every implementation MUST agree with all vectors.",
+ "vectors": [
+  {
+   "field": "path",
+   "valid": true,
+   "value": "model.ifc"
+  },
+  {
+   "field": "path",
+   "valid": true,
+   "value": "meta/project.json"
+  },
+  {
+   "field": "path",
+   "valid": true,
+   "value": "a b/c d.txt"
+  },
+  {
+   "field": "path",
+   "valid": true,
+   "value": "é/ü.txt"
+  },
+  {
+   "field": "path",
+   "valid": true,
+   "value": ".hidden"
+  },
+  {
+   "field": "path",
+   "valid": true,
+   "value": "a..b"
+  },
+  {
+   "field": "path",
+   "valid": true,
+   "value": "a/.b/c"
+  },
+  {
+   "field": "path",
+   "valid": true,
+   "value": "日本語/ファイル.txt"
+  },
+  {
+   "field": "path",
+   "valid": true,
+   "value": "a.b.c"
+  },
+  {
+   "field": "path",
+   "valid": true,
+   "value": "com10"
+  },
+  {
+   "field": "path",
+   "valid": true,
+   "value": "conx.txt"
+  },
+  {
+   "field": "path",
+   "valid": true,
+   "value": "a/console"
+  },
+  {
+   "field": "path",
+   "valid": true,
+   "value": "😀/x"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": ""
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "/abs"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a/"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a//b"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "./a"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a/./b"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "../x"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a/../b"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": ".."
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "."
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a/.."
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a\\b"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a:b"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "C:/x"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a*b"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a?b"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a\"b"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a<b"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a>b"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a|b"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a."
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a /b"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a/b "
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a/b."
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "CON"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "con.txt"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a/NUL"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a/Aux.log"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "com1"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "LPT9.txt"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "x\u0001"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "x"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a\n"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "model.ifc\n"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a\r"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": " /../x"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a \\b"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a \\b"
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "a/ .."
+  },
+  {
+   "field": "path",
+   "valid": false,
+   "value": "\n/../x"
+  },
+  {
+   "field": "created",
+   "valid": true,
+   "value": "2026-09-01T10:00:00Z"
+  },
+  {
+   "field": "created",
+   "valid": true,
+   "value": "1970-01-01T00:00:00Z"
+  },
+  {
+   "field": "created",
+   "valid": true,
+   "value": "9999-12-31T23:59:59Z"
+  },
+  {
+   "field": "created",
+   "valid": true,
+   "value": "2024-02-29T12:00:00Z"
+  },
+  {
+   "field": "created",
+   "valid": true,
+   "value": "2026-04-30T00:00:00Z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "2026-09-01T10:00:00.5Z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "2026-09-01T10:00:00+00:00"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "2026-09-01T12:00:00+02:00"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "2026-09-01t10:00:00z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "2026-09-01 10:00:00Z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "2026-09-01T10:00:60Z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "2026-09-01T24:00:00Z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "2026-13-01T10:00:00Z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "2026-00-10T10:00:00Z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "2026-02-30T10:00:00Z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "2026-04-31T10:00:00Z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "2026-09-00T10:00:00Z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "1969-12-31T23:59:59Z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "0000-01-01T00:00:00Z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "10000-01-01T00:00:00Z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "2026-09-01T10:00:00Z\n"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "2026-09-01T10:00Z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "2026-9-1T10:00:00Z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "٢٠٢٦-09-01T10:00:00Z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": "２０２６-09-01T10:00:00Z"
+  },
+  {
+   "field": "created",
+   "valid": false,
+   "value": ""
+  },
+  {
+   "field": "hash",
+   "valid": true,
+   "value": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "hash",
+   "valid": true,
+   "value": "sha512:00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  },
+  {
+   "field": "hash",
+   "valid": false,
+   "value": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "hash",
+   "valid": false,
+   "value": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "hash",
+   "valid": false,
+   "value": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "hash",
+   "valid": false,
+   "value": "sha512:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "hash",
+   "valid": false,
+   "value": "sha512:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "hash",
+   "valid": false,
+   "value": "sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  {
+   "field": "hash",
+   "valid": false,
+   "value": "SHA256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "hash",
+   "valid": false,
+   "value": "md5:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "hash",
+   "valid": false,
+   "value": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+  },
+  {
+   "field": "hash",
+   "valid": false,
+   "value": "sha256:gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+  },
+  {
+   "field": "hash",
+   "valid": false,
+   "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "hash",
+   "valid": false,
+   "value": ""
+  },
+  {
+   "field": "key_id_gpg",
+   "valid": true,
+   "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "key_id_gpg",
+   "valid": true,
+   "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  },
+  {
+   "field": "key_id_gpg",
+   "valid": false,
+   "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  {
+   "field": "key_id_gpg",
+   "valid": false,
+   "value": "aaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "key_id_gpg",
+   "valid": false,
+   "value": "aaaaaaaa"
+  },
+  {
+   "field": "key_id_gpg",
+   "valid": false,
+   "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "key_id_gpg",
+   "valid": false,
+   "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "key_id_gpg",
+   "valid": false,
+   "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+  },
+  {
+   "field": "key_id_gpg",
+   "valid": false,
+   "value": ""
+  },
+  {
+   "field": "key_id_gpg",
+   "valid": false,
+   "value": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "key_id_pkcs7",
+   "valid": true,
+   "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "key_id_pkcs7",
+   "valid": true,
+   "value": "0000000000000000000000000000000000000000000000000000000000000001"
+  },
+  {
+   "field": "key_id_pkcs7",
+   "valid": false,
+   "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "key_id_pkcs7",
+   "valid": false,
+   "value": "aaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "key_id_pkcs7",
+   "valid": false,
+   "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  {
+   "field": "key_id_pkcs7",
+   "valid": false,
+   "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "key_id_pkcs7",
+   "valid": false,
+   "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+  },
+  {
+   "field": "key_id_pkcs7",
+   "valid": false,
+   "value": ""
+  },
+  {
+   "field": "size",
+   "valid": true,
+   "value": 0
+  },
+  {
+   "field": "size",
+   "valid": true,
+   "value": 6
+  },
+  {
+   "field": "size",
+   "valid": true,
+   "value": 6.0
+  },
+  {
+   "field": "size",
+   "valid": true,
+   "value": 1000.0
+  },
+  {
+   "field": "size",
+   "valid": true,
+   "value": 1000.0
+  },
+  {
+   "field": "size",
+   "valid": true,
+   "value": 9007199254740991
+  },
+  {
+   "field": "size",
+   "valid": true,
+   "value": 4821033
+  },
+  {
+   "field": "size",
+   "valid": false,
+   "value": -1
+  },
+  {
+   "field": "size",
+   "valid": false,
+   "value": -0.5
+  },
+  {
+   "field": "size",
+   "valid": false,
+   "value": 1.5
+  },
+  {
+   "field": "size",
+   "valid": false,
+   "value": 6.0000001
+  },
+  {
+   "field": "size",
+   "valid": false,
+   "value": 9007199254740992
+  },
+  {
+   "field": "size",
+   "valid": false,
+   "value": 1e+300
+  },
+  {
+   "field": "size",
+   "valid": false,
+   "value": 1e+16
+  },
+  {
+   "field": "size",
+   "valid": false,
+   "value": "6"
+  },
+  {
+   "field": "size",
+   "valid": false,
+   "value": null
+  },
+  {
+   "field": "size",
+   "valid": false,
+   "value": true
+  },
+  {
+   "field": "size",
+   "valid": false,
+   "value": false
+  },
+  {
+   "field": "size",
+   "valid": false,
+   "value": []
+  },
+  {
+   "field": "size",
+   "valid": false,
+   "value": {}
+  },
+  {
+   "field": "manifest_id",
+   "valid": true,
+   "value": "urn:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "manifest_id",
+   "valid": false,
+   "value": "urn:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "manifest_id",
+   "valid": false,
+   "value": "urn:sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  {
+   "field": "manifest_id",
+   "valid": false,
+   "value": "urn:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+  },
+  {
+   "field": "manifest_id",
+   "valid": false,
+   "value": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  {
+   "field": "manifest_id",
+   "valid": false,
+   "value": ""
+  }
+ ]
+}

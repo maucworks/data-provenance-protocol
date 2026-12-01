@@ -69,9 +69,20 @@ def schema_for(manifest: dict[str, Any]) -> str:
     raise TypeError(f"unknown schema identifier: {schema_name!r}")
 
 
+def _check_timestamp(value: str, where: str) -> None:
+    """The schema pattern fixes the shape; this rejects impossible dates."""
+    try:
+        datetime.fromisoformat(value)
+    except ValueError as exc:
+        raise jsonschema.ValidationError(f"{where}: invalid timestamp {value!r}") from exc
+
+
 def validate(manifest: dict[str, Any]) -> None:
     """Validate a manifest against its JSON schema; raise on failure."""
     jsonschema.validate(manifest, load_schema(schema_for(manifest)))
+    _check_timestamp(manifest["created"], "created")
+    for i, source in enumerate(manifest.get("sources", [])):
+        _check_timestamp(source["fetch_time"], f"sources[{i}].fetch_time")
 
 
 def hash_file(path: Path, algo: str = "sha256") -> str:
@@ -84,6 +95,31 @@ def _digest(path: Path, algo: str) -> str:
         for chunk in iter(lambda: f.read(65536), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def hash_counted(
+    path: Path, algo: str, limit: int | None = None
+) -> tuple[str, int, bool]:
+    """Hash a file and count the bytes actually read, in one pass.
+
+    Size comes from the bytes that were hashed, never from ``stat``
+    (a file can change between the two, and special files report 0).
+    With ``limit`` the read stops after ``limit + 1`` bytes, so a file
+    larger than declared cannot make the verifier read without bound;
+    the third element is then True and the hash is not meaningful.
+    """
+    h = hashlib.new(algo)
+    count = 0
+    with path.open("rb") as f:
+        while True:
+            want = 65536 if limit is None else min(65536, limit + 1 - count)
+            if want <= 0:
+                return f"{algo}:{h.hexdigest()}", count, True
+            chunk = f.read(want)
+            if not chunk:
+                return f"{algo}:{h.hexdigest()}", count, False
+            h.update(chunk)
+            count += len(chunk)
 
 
 def artifact_for(path: Path, algo: str = "sha256") -> dict[str, Any]:
@@ -107,7 +143,7 @@ def new_manifest(
     """
     manifest: dict[str, Any] = {
         "schema": "dpp/1.0",
-        "created": created or datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+        "created": created or datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "artifacts": [],
         "metadata": {},
         "extensions": {},
@@ -140,9 +176,19 @@ def canonical_bytes(manifest: dict[str, Any]) -> bytes:
     return canonicalize(body).encode("utf-8")
 
 
+def _no_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    obj: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError(f"duplicate object key: {key!r}")
+        obj[key] = value
+    return obj
+
+
 def read_manifest(path: Path) -> dict[str, Any]:
+    """Read a manifest; duplicate object keys are rejected (spec, step 1)."""
     with path.open(encoding="utf-8") as f:
-        manifest = json.load(f)
+        manifest = json.load(f, object_pairs_hook=_no_duplicate_keys)
     if not isinstance(manifest, dict):
         raise TypeError(f"{path}: manifest must be a JSON object")
     return manifest

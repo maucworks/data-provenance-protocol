@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .base import SignatureResult, SigningBackend, SigningError
+from .base import SignatureResult, SigningBackend, SigningError, Unverifiable
 from .gpg import GpgBackend
 from .pkcs7 import Pkcs7Backend
 from .sigstore import SigstoreBackend
@@ -24,7 +24,13 @@ def get_backend(name: str, **kwargs: Any) -> SigningBackend:
         )
     if name == "sigstore":
         return SigstoreBackend(offline=kwargs.get("offline", False))
-    raise SigningError(f"onbekende backend: {name!r}")
+    raise SigningError(f"unknown backend: {name!r}")
 
 
-__all__ = ["SignatureResult", "SigningBackend", "SigningError", "get_backend"]
+__all__ = [
+    "SignatureResult",
+    "SigningBackend",
+    "SigningError",
+    "Unverifiable",
+    "get_backend",
+]

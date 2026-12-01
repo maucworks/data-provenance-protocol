@@ -99,7 +99,7 @@ class TestSigstoreSigning:
         backend = get_backend("sigstore")
         with (
             patch("dpp.signing.sigstore._get_oidc_token", return_value="tok"),
-            patch("dpp.signing.sigstore._get_oidc_issuer", side_effect=SigningError("niet")),
+            patch("dpp.signing.sigstore._get_oidc_issuer", side_effect=SigningError("no issuer")),
             pytest.raises(SigningError),
         ):
             backend.sign(b"data")

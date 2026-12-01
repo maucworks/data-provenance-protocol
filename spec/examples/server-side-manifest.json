@@ -30,7 +30,7 @@
   "signed_by": "Sander Boer <sanderboer@mauc.nl>",
   "signature": {
     "backend": "gpg",
-    "key_id": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    "key_id": "ffffffffffffffffffffffffffffffffffffffff",
     "value": "LS0tLS1CRUdJTiBQR1AgU0lHTkFUVVJFLS0tLS0K"
   }
 }

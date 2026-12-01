@@ -1,0 +1,37 @@
+{
+  "schema": "dpp/1.0",
+  "manifest_id": "urn:sha256:d84727d88272216252d5aa06a8e9ebcb9ce57ec911c4ff1572c8de2017709f5c",
+  "created": "2026-09-15T09:30:00Z",
+  "domain": "bim-ifc/1.0",
+  "description": "IFC delivery — Kantoorpark Zuid, revision 4 (supersedes revision 3)",
+  "artifacts": [
+    {
+      "path": "model.ifc",
+      "hash": "sha256:0e30c3c2252532a87e6b4f08690f6e33634d385731a545425f34b9d0bd8ccfff",
+      "size": 288
+    },
+    {
+      "path": "meta/project.json",
+      "hash": "sha256:c1e8e0eef545126445f1bd95b6253958f238dff5f9dbf5400e3046f3be08e02d",
+      "size": 86
+    }
+  ],
+  "metadata": {
+    "project": "KANTOOR-2026-01",
+    "revision": 4
+  },
+  "extensions": {
+    "bim-ifc": {
+      "ifc_schema": "IFC4",
+      "authoring_tool": "ifckit v0.2.1",
+      "coordinate_system": "EPSG:7415"
+    }
+  },
+  "signed_by": "Aannemer Voorbeeld BV",
+  "signature": {
+    "backend": "pkcs7",
+    "key_id": "0000000000000000000000000000000000000000000000000000000000000001",
+    "value": "MIIB"
+  },
+  "supersedes": "urn:sha256:a7b1840dc1ec39b655ea3df7ff0ba24d89224783e1d3c5b3a73fe512018d3cbb"
+}

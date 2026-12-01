@@ -67,3 +67,33 @@ def test_invalid_base64_signature(gpg_backend):
     bogus = SignatureResult(backend="gpg", key_id="", value="not-base64!")
     with pytest.raises(SigningError):
         gpg_backend.verify(b"data", bogus)
+
+def test_gpg_short_key_id_rejected(gpg_backend, gpg_fingerprint):
+    res = gpg_backend.sign(b"payload", key_id=gpg_fingerprint)
+    short = SignatureResult(backend="gpg", key_id=gpg_fingerprint[-16:], value=res.value)
+    assert gpg_backend.verify(b"payload", short) is False
+
+
+def test_gpg_empty_key_id_rejected(gpg_backend, gpg_fingerprint):
+    res = gpg_backend.sign(b"payload", key_id=gpg_fingerprint)
+    unpinned = SignatureResult(backend="gpg", key_id="", value=res.value)
+    assert gpg_backend.verify(b"payload", unpinned) is False
+
+
+def test_gpg_missing_public_key_is_unverifiable(gpg_backend, gpg_fingerprint, tmp_path):
+    from dpp.signing.base import Unverifiable
+
+    res = gpg_backend.sign(b"payload", key_id=gpg_fingerprint)
+    empty = tmp_path / "empty-home"
+    empty.mkdir(mode=0o700)
+    other = get_backend("gpg", gnupg_home=str(empty))
+    with pytest.raises(Unverifiable):
+        other.verify(b"payload", res)
+
+
+def test_gpg_signature_value_must_be_strict_base64(gpg_backend, gpg_fingerprint):
+    res = gpg_backend.sign(b"payload", key_id=gpg_fingerprint)
+    assert res.key_id == res.key_id.lower()
+    dirty = SignatureResult(backend="gpg", key_id=res.key_id, value=res.value[:8] + "!!" + res.value[8:])
+    with pytest.raises(SigningError):
+        gpg_backend.verify(b"payload", dirty)

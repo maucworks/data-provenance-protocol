@@ -36,10 +36,10 @@ def _get_oidc_token() -> str:
         try:
             return Path(path).read_text(encoding="utf-8").strip()
         except OSError as exc:
-            raise SigningError(f"kan OIDC token niet lezen uit {path}: {exc}") from exc
+            raise SigningError(f"cannot read OIDC token from {path}: {exc}") from exc
     raise SigningError(
-        "sigstore vereist een OIDC token: zet DPP_SIGSTORE_TOKEN, "
-        "DPP_SIGSTORE_TOKEN_FILE of SIGSTORE_ID_TOKEN"
+        "sigstore requires an OIDC token: set DPP_SIGSTORE_TOKEN, "
+        "DPP_SIGSTORE_TOKEN_FILE or SIGSTORE_ID_TOKEN"
     )
 
 
@@ -47,8 +47,8 @@ def _get_oidc_issuer() -> str:
     issuer = os.environ.get("DPP_SIGSTORE_OIDC_ISSUER")
     if not issuer:
         raise SigningError(
-            "sigstore vereist een OIDC issuer: zet DPP_SIGSTORE_OIDC_ISSUER "
-            "(bijv. https://accounts.google.com)"
+            "sigstore requires an OIDC issuer: set DPP_SIGSTORE_OIDC_ISSUER "
+            "(e.g. https://accounts.google.com)"
         )
     return issuer
 
@@ -69,11 +69,11 @@ class SigstoreBackend:
             return subprocess.run(cmd, check=True, capture_output=True, text=True)
         except FileNotFoundError as exc:
             raise SigningError(
-                "sigstore niet gevonden: installeer met pip install sigstore"
+                "sigstore not found: install with pip install sigstore"
             ) from exc
         except subprocess.CalledProcessError as exc:
             raise SigningError(
-                f"sigstore mislukt: {exc.stderr.strip() or exc.stdout.strip()}"
+                f"sigstore failed: {exc.stderr.strip() or exc.stdout.strip()}"
             ) from exc
 
     def sign(self, data: bytes, key_id: str | None = None) -> SignatureResult:

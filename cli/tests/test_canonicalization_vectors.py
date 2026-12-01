@@ -17,9 +17,13 @@ EXAMPLE = (
 ).resolve()
 
 
-def _load_vectors():
+def _load(key):
     with VECTORS.open(encoding="utf-8") as f:
-        return json.load(f)["vectors"]
+        return json.load(f)[key]
+
+
+def _load_vectors():
+    return _load("vectors")
 
 
 def test_canonicalization_vectors():
@@ -32,6 +36,17 @@ def test_manifest_id_vectors():
         # Vector docs carry no signature/manifest_id, so stripping is a no-op;
         # manifest_id() must still reproduce the stated hash.
         assert manifest_id(vec["doc"]) == vec["manifest_id"], vec["id"]
+
+
+def test_manifest_vectors_exclude_signature_and_manifest_id():
+    for vec in _load("manifest_vectors"):
+        body = {
+            k: v
+            for k, v in vec["manifest"].items()
+            if k not in ("signature", "manifest_id")
+        }
+        assert canonicalize(body) == vec["canonical"], vec["id"]
+        assert manifest_id(vec["manifest"]) == vec["manifest_id"], vec["id"]
 
 
 def test_worked_example_is_self_consistent():

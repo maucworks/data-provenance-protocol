@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 import gnupg  # type: ignore[import-untyped]
 
-from .base import SignatureResult, SigningError
+from .base import SignatureResult, SigningError, Unverifiable
 
 
 @dataclass
@@ -33,7 +33,7 @@ class GpgBackend:
         try:
             return gnupg.GPG(gnupghome=home)
         except OSError as exc:  # gnupg binary missing
-            raise SigningError(f"gpg is niet beschikbaar: {exc}") from exc
+            raise Unverifiable(f"gpg is not available: {exc}") from exc
 
     def sign(self, data: bytes, key_id: str | None = None) -> SignatureResult:
         gpg = self._gpg()
@@ -55,12 +55,12 @@ class GpgBackend:
             detail = signed.stderr.strip()
             if "Bad passphrase" in detail or "PINENTRY" in detail:
                 raise SigningError(
-                    "gpg-sleutel is beveiligd met een passphrase; zet DPP_GPG_PASSPHRASE"
+                    "gpg key is protected by a passphrase; set DPP_GPG_PASSPHRASE"
                 )
-            raise SigningError(f"gpg signing mislukt: {detail}")
-        key_id_out = signed.fingerprint or signed.key_id or key_id or ""
+            raise SigningError(f"gpg signing failed: {detail}")
+        key_id_out = (signed.fingerprint or signed.key_id or key_id or "").lower()
         if not key_id_out:
-            raise SigningError("gpg gaf geen key_id terug")
+            raise SigningError("gpg returned no key_id")
         value = base64.b64encode(signed.data).decode("ascii")
         return SignatureResult(backend=self.name, key_id=key_id_out, value=value)
 
@@ -69,9 +69,9 @@ class GpgBackend:
             return False
         gpg = self._gpg()
         try:
-            sig_bytes = base64.b64decode(signature.value)
+            sig_bytes = base64.b64decode(signature.value, validate=True)
         except (ValueError, TypeError) as exc:
-            raise SigningError(f"ongeldige base64 signature: {exc}") from exc
+            raise SigningError(f"invalid base64 signature: {exc}") from exc
         # python-gnupg's verify_data takes a signature *file path*.
         with tempfile.NamedTemporaryFile(suffix=".sig", delete=False) as f:
             f.write(sig_bytes)
@@ -81,11 +81,15 @@ class GpgBackend:
         finally:
             os.unlink(sig_path)
         if not verified.valid:
+            if "no public key" in (verified.status or "").lower():
+                raise Unverifiable(
+                    "public key not available in the keyring "
+                    f"(key_id {signature.key_id})"
+                )
             return False
-        # If the manifest pins a key, the signing key must match.
-        if signature.key_id:
-            fingerprint = (verified.fingerprint or "").lower()
-            want = signature.key_id.lower()
-            if fingerprint and want not in (fingerprint, fingerprint[-16:]):
-                return False
-        return True
+        # The manifest names the signing key by full fingerprint; short or
+        # long key IDs are rejected (collidable), and a missing
+        # fingerprint never passes.
+        fingerprint = (verified.fingerprint or "").lower()
+        want = signature.key_id.lower()
+        return bool(fingerprint) and fingerprint == want

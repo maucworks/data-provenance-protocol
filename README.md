@@ -7,7 +7,7 @@ Self-contained verification, no platform, no server, no need to go back to the s
 
 <a href="https://www.sidnfonds.nl/projecten/261038-of-dpp-data-provenance-protocol"><img src="./res/sidn-fonds-logo.png" alt="SIDN fonds" width="240"></a>
 
-Dit project wordt mede mogelijk gemaakt door SIDN fonds — Pioniersproject binnen *Sterk Internet* (2026).
+This project is made possible in part by SIDN Fund — Pioneer project within *Strong Internet* (2026).
 
 ## Rationale
 

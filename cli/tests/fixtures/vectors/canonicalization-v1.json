@@ -2,7 +2,7 @@
   "$id": "https://maucworks.github.io/data-provenance-protocol/spec/testvectors/canonicalization-v1.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "DPP canonicalization test vectors",
-  "description": "Language-agnostic vectors for DPP canonicalization and manifest_id. Implementations serialize each 'doc' with sorted keys (recursive, Unicode code point), compact separators, UTF-8 (no ASCII-escaping), no trailing commas; the result must equal 'canonical'; the SHA-256 of 'canonical' must equal 'manifest_id'.",
+  "description": "Language-agnostic vectors for DPP canonicalization (RFC 8785, JSON Canonicalization Scheme) and manifest_id. 'vectors': serialize 'doc' per RFC 8785; the result must equal 'canonical'; the SHA-256 of its UTF-8 bytes, as 'urn:sha256:<hex>', must equal 'manifest_id'. 'manifest_vectors': remove 'signature' and 'manifest_id' from 'manifest' first, then proceed the same way. Expected values were generated with an independent ECMAScript implementation (Node JSON.stringify + default UTF-16 key sort).",
   "vectors": [
     {
       "id": "scalar-types",
@@ -17,12 +17,12 @@
       "manifest_id": "urn:sha256:d76742273d568b78790d80411d621b8e8ba49c7120abdf810a53bc2cc8133e28"
     },
     {
-      "id": "unicode-no-ascii-escape",
+      "id": "unicode-raw-utf8",
       "doc": {
-        "name": "Kantoorpark Zuid"
+        "name": "Kantoorpark Zuïd — café 😀 日本語"
       },
-      "canonical": "{\"name\":\"Kantoorpark Zuid\"}",
-      "manifest_id": "urn:sha256:7e787effe707a2b6391dd83055dfd43ccdd4dc1bc0c494397eb7d5b56ec8b84e"
+      "canonical": "{\"name\":\"Kantoorpark Zuïd — café 😀 日本語\"}",
+      "manifest_id": "urn:sha256:fe798dd091c340540c8ed48698f43a319b8a6312c2855be44f9c0794a70731d8"
     },
     {
       "id": "nested-sorted-recursively",
@@ -31,7 +31,11 @@
           "b": 2,
           "a": {
             "y": null,
-            "x": [3, 2, 1]
+            "x": [
+              3,
+              2,
+              1
+            ]
           }
         }
       },
@@ -46,6 +50,142 @@
       },
       "canonical": "{\"schema\":\"dpp/1.0\",\"supersedes\":null}",
       "manifest_id": "urn:sha256:ddebc226e50d6b6d2a8081b60d01edf759a2ec81e73e8c9b47a517389e61b73a"
+    },
+    {
+      "id": "string-escapes",
+      "doc": {
+        "s": "quote \" backslash \\ newline \n tab \t cr \r bs \b ff \f"
+      },
+      "canonical": "{\"s\":\"quote \\\" backslash \\\\ newline \\n tab \\t cr \\r bs \\b ff \\f\"}",
+      "manifest_id": "urn:sha256:458c762ab879bb006d8d111374a6b0ab93eee99dd9266b1277c7322597064b9b"
+    },
+    {
+      "id": "control-chars-lowercase-hex",
+      "doc": {
+        "s": "\u0001\u001f"
+      },
+      "canonical": "{\"s\":\"\\u0001\\u001f\"}",
+      "manifest_id": "urn:sha256:fbc5cb1d6c96c2f4624018cbfa1a5c9062f52fe687ffa2a398a2e3380aa17dd1"
+    },
+    {
+      "id": "no-escape-slash-and-line-separators",
+      "doc": {
+        "s": "a/b  "
+      },
+      "canonical": "{\"s\":\"a/b  \"}",
+      "manifest_id": "urn:sha256:5927fc8b1cc632f517388c9685a8595697f9df0c04b925c11e6b9576eba761fe"
+    },
+    {
+      "id": "rfc8785-key-order-utf16",
+      "doc": {
+        "1": "One",
+        "€": "Euro Sign",
+        "\r": "Carriage Return",
+        "דּ": "Hebrew Letter Dalet With Dagesh",
+        "😀": "Emoji: Grinning Face",
+        "": "Control",
+        "ö": "Latin Small Letter O With Diaeresis"
+      },
+      "canonical": "{\"\\r\":\"Carriage Return\",\"1\":\"One\",\"\":\"Control\",\"ö\":\"Latin Small Letter O With Diaeresis\",\"€\":\"Euro Sign\",\"😀\":\"Emoji: Grinning Face\",\"דּ\":\"Hebrew Letter Dalet With Dagesh\"}",
+      "manifest_id": "urn:sha256:5e321556d22018a9656991a9e94f77ec175fa193e52a2429d312f8419ec8b08c"
+    },
+    {
+      "id": "rfc8785-numbers",
+      "doc": {
+        "n": [
+          333333333.3333333,
+          1e+30,
+          4.5,
+          0.002,
+          1e-27,
+          1e+21,
+          1e-06,
+          1e-07,
+          100,
+          -12.5,
+          9007199254740991
+        ]
+      },
+      "canonical": "{\"n\":[333333333.3333333,1e+30,4.5,0.002,1e-27,1e+21,0.000001,1e-7,100,-12.5,9007199254740991]}",
+      "manifest_id": "urn:sha256:5bb421d35a243b33ddfff898b49a71464120e1891be579ad02a3e36947deb25c"
+    },
+    {
+      "id": "empty-containers",
+      "doc": {
+        "a": [],
+        "o": {},
+        "s": ""
+      },
+      "canonical": "{\"a\":[],\"o\":{},\"s\":\"\"}",
+      "manifest_id": "urn:sha256:c127f9b3c6f4233b3976f8e2d54486ab15f9a46cfa50fc14ae6d0787d1ac2917"
+    },
+    {
+      "id": "array-of-objects",
+      "doc": {
+        "l": [
+          {
+            "b": 1,
+            "a": 2
+          },
+          {
+            "d": [],
+            "c": {}
+          }
+        ]
+      },
+      "canonical": "{\"l\":[{\"a\":2,\"b\":1},{\"c\":{},\"d\":[]}]}",
+      "manifest_id": "urn:sha256:adee5805a0b189b458f250a4cae0e0a59d14c47f214571a0a047412674889746"
+    }
+  ],
+  "manifest_vectors": [
+    {
+      "id": "full-manifest-excludes-signature-and-manifest-id",
+      "manifest": {
+        "schema": "dpp/1.0",
+        "manifest_id": "urn:sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "created": "2026-09-01T10:00:00Z",
+        "artifacts": [
+          {
+            "path": "a \"q\".txt",
+            "hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "size": 3
+          }
+        ],
+        "description": "line1\nline2 é",
+        "supersedes": null,
+        "signed_by": "X <x@example.org>",
+        "signature": {
+          "backend": "gpg",
+          "key_id": "AA",
+          "value": "Zm9v"
+        }
+      },
+      "canonical": "{\"artifacts\":[{\"hash\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"path\":\"a \\\"q\\\".txt\",\"size\":3}],\"created\":\"2026-09-01T10:00:00Z\",\"description\":\"line1\\nline2 é\",\"schema\":\"dpp/1.0\",\"signed_by\":\"X <x@example.org>\",\"supersedes\":null}",
+      "manifest_id": "urn:sha256:07ffd9ddd4f1e8547487ea29e6ca118ad76e91eed80aa84dd65e90924de1e6a1"
+    },
+    {
+      "id": "worked-example-in-spec",
+      "manifest": {
+        "schema": "dpp/1.0",
+        "manifest_id": "urn:sha256:f2e11367c3b94de8d34cabf913159a00a218e1502d9a970de82639432407c535",
+        "created": "2026-09-01T10:00:00Z",
+        "artifacts": [
+          {
+            "path": "hello.txt",
+            "hash": "sha256:5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03",
+            "size": 6
+          }
+        ],
+        "supersedes": null,
+        "signed_by": "Example Org",
+        "signature": {
+          "backend": "gpg",
+          "key_id": "0123456789abcdef0123456789abcdef01234567",
+          "value": "c2lnbmF0dXJlLXBsYWNlaG9sZGVy"
+        }
+      },
+      "canonical": "{\"artifacts\":[{\"hash\":\"sha256:5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03\",\"path\":\"hello.txt\",\"size\":6}],\"created\":\"2026-09-01T10:00:00Z\",\"schema\":\"dpp/1.0\",\"signed_by\":\"Example Org\",\"supersedes\":null}",
+      "manifest_id": "urn:sha256:f2e11367c3b94de8d34cabf913159a00a218e1502d9a970de82639432407c535"
     }
   ]
 }

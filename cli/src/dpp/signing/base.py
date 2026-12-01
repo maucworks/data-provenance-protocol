@@ -26,6 +26,14 @@ class SigningError(Exception):
     """Raised when signing or verification cannot be completed."""
 
 
+class Unverifiable(SigningError):
+    """The check could not be performed (backend or key not available).
+
+    Distinct from an invalid signature: the verifier has no evidence
+    either way (spec, "Verification": outcome *unverifiable*).
+    """
+
+
 class SigningBackend(Protocol):
     """A signing backend (gpg, pkcs7, sigstore)."""
 

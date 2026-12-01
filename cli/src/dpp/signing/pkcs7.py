@@ -17,7 +17,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from .base import SignatureResult, SigningError
+from .base import SignatureResult, SigningError, Unverifiable
 
 
 @dataclass
@@ -40,7 +40,7 @@ class Pkcs7Backend:
         path = self.cert_path or os.environ.get("DPP_PKCS7_CERT")
         if not path or not Path(path).is_file():
             raise SigningError(
-                "pkcs7 heeft een certificaat nodig (--cert of DPP_PKCS7_CERT)"
+                "pkcs7 requires a certificate (--cert or DPP_PKCS7_CERT)"
             )
         return Path(path)
 
@@ -48,7 +48,7 @@ class Pkcs7Backend:
         path = self.key_path or os.environ.get("DPP_PKCS7_KEY")
         if not path or not Path(path).is_file():
             raise SigningError(
-                "pkcs7 heeft een private key nodig (--privkey of DPP_PKCS7_KEY)"
+                "pkcs7 requires a private key (--privkey or DPP_PKCS7_KEY)"
             )
         return Path(path)
 
@@ -80,12 +80,12 @@ class Pkcs7Backend:
                 )
                 sig_bytes = sig_file.read_bytes()
         except subprocess.CalledProcessError as exc:
-            raise SigningError(f"openssl cms -sign mislukt: {exc.stderr.decode(errors='replace').strip()}") from exc
+            raise SigningError(f"openssl cms -sign failed: {exc.stderr.decode(errors='replace').strip()}") from exc
 
         fingerprint = self._cert_fingerprint(cert)
         if key_id and key_id.lower() != fingerprint:
             raise SigningError(
-                f"certificaat-fingerprint {fingerprint} matcht niet met opgegeven key_id {key_id}"
+                f"certificate fingerprint {fingerprint} does not match given key_id {key_id}"
             )
         value = base64.b64encode(sig_bytes).decode("ascii")
         return SignatureResult(backend=self.name, key_id=fingerprint, value=value)
@@ -94,9 +94,9 @@ class Pkcs7Backend:
         if signature.backend != self.name:
             return False
         try:
-            sig_bytes = base64.b64decode(signature.value)
+            sig_bytes = base64.b64decode(signature.value, validate=True)
         except (ValueError, TypeError) as exc:
-            raise SigningError(f"ongeldige base64 signature: {exc}") from exc
+            raise SigningError(f"invalid base64 signature: {exc}") from exc
         try:
             with tempfile.TemporaryDirectory() as td:
                 data_file = Path(td) / "data.bin"
@@ -104,8 +104,8 @@ class Pkcs7Backend:
                 signer_file = Path(td) / "signer.pem"
                 data_file.write_bytes(data)
                 sig_file.write_bytes(sig_bytes)
-                # -noverify: verifieer de signature cryptografisch zonder
-                # de certificaatketen te controleren (self-contained).
+                # -noverify: verify the signature cryptographically without
+                # checking the certificate chain (self-contained).
                 result = subprocess.run(
                     [
                         "openssl", "cms", "-verify", "-binary",
@@ -123,11 +123,10 @@ class Pkcs7Backend:
                     return False
                 fingerprint = self._cert_fingerprint(signer_file)
         except OSError as exc:
-            raise SigningError(f"openssl niet gevonden: {exc}") from exc
+            raise Unverifiable(f"openssl not found: {exc}") from exc
 
-        # If the manifest pins a key, the embedded signer cert must match.
-        if signature.key_id:
-            want = signature.key_id.lower()
-            if fingerprint.lower() not in (want, want[-16:]):
-                return False
-        return True
+        # No chain validation (-noverify): the signature only proves the
+        # bytes belong to the embedded certificate. The key_id pin (full
+        # SHA-256 of the DER certificate) is what identifies the signer,
+        # so it is mandatory and compared in full.
+        return bool(signature.key_id) and fingerprint.lower() == signature.key_id.lower()
