@@ -10,7 +10,14 @@ keyword: [provenance, integrity, signature, manifest, JSON]
 stand_alone: yes
 pi: [toc, sortrefs, symrefs]
 author:
- - name: Sander Boer
+ - ins: S. Boer
+   name: Sander Boer
+   org: MAUC
+   street: Schiekade 830
+   city: Rotterdam
+   code: 3032 AL
+   country: Netherlands
+   email: info@mauc.nl
 normative:
   RFC2119:
   RFC3339:
@@ -433,7 +440,7 @@ How a verifier finds the manifest for a given dataset:
 |----|----|----|
 | In-band | `manifest.json` next to the data (same directory/zip) | No infrastructure |
 | URL | Manifest URL in metadata (HTTP header, API field) | Source online |
-| Registry | Hash-based lookup: sha256(file) → manifest | Registry service |
+| Registry | Hash-based lookup: sha256(file) to manifest | Registry service |
 | DNS | DNS TXT record with manifest hash (DNSSEC) | DNSSEC zone |
 
 In-band is the primary method for the protocol: no infrastructure required. Registry and DNS are optional discovery mechanisms.

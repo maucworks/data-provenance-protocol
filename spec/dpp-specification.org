@@ -1,5 +1,12 @@
 #+TITLE: Data Provenance Protocol: Specification v1.0
 #+AUTHOR: Sander Boer
+#+AUTHOR_INS: S. Boer
+#+AUTHOR_ORG: MAUC
+#+AUTHOR_EMAIL: info@mauc.nl
+#+AUTHOR_STREET: Schiekade 830
+#+AUTHOR_CITY: Rotterdam
+#+AUTHOR_CODE: 3032 AL
+#+AUTHOR_COUNTRY: Netherlands
 #+DATE: [2026-07-24]
 #+LICENSE: CC0-1.0
 #+OPTIONS: toc:t H:3 ^:nil
@@ -642,7 +649,7 @@ How a verifier finds the manifest for a given dataset:
 |-----------+------------------------------------------------------+-------------------|
 | In-band   | =manifest.json= next to the data (same directory/zip) | No infrastructure |
 | URL       | Manifest URL in metadata (HTTP header, API field)     | Source online     |
-| Registry  | Hash-based lookup: sha256(file) → manifest            | Registry service  |
+| Registry  | Hash-based lookup: sha256(file) to manifest            | Registry service  |
 | DNS       | DNS TXT record with manifest hash (DNSSEC)            | DNSSEC zone       |
 
 In-band is the primary method for the protocol: no infrastructure

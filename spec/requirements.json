@@ -19,7 +19,7 @@
     {
       "id": "R-51afe91c8fe2",
       "section": "Manifest format > Artifact object > Artifact paths",
-      "line": 123,
+      "line": 130,
       "normative": true,
       "keywords": [
         "MUST",
@@ -30,7 +30,7 @@
     {
       "id": "R-c756b3695e55",
       "section": "Manifest format > Artifact object > Artifact paths",
-      "line": 135,
+      "line": 142,
       "normative": true,
       "keywords": [
         "MUST",
@@ -41,7 +41,7 @@
     {
       "id": "R-38d7f6b636ef",
       "section": "Manifest format > Artifact object > Artifact paths",
-      "line": 147,
+      "line": 154,
       "normative": true,
       "keywords": [
         "MUST",
@@ -52,7 +52,7 @@
     {
       "id": "R-c08e1f840b4d",
       "section": "Manifest format > Artifact object > Artifact paths",
-      "line": 166,
+      "line": 173,
       "normative": true,
       "keywords": [
         "MUST"
@@ -62,7 +62,7 @@
     {
       "id": "R-959dd6a0071a",
       "section": "Manifest format > Artifact object > Artifact paths",
-      "line": 170,
+      "line": 177,
       "normative": true,
       "keywords": [
         "MUST"
@@ -72,7 +72,7 @@
     {
       "id": "R-6b7ae811af1b",
       "section": "Manifest format > Artifact object > Artifact size",
-      "line": 181,
+      "line": 188,
       "normative": true,
       "keywords": [
         "MUST NOT"
@@ -82,7 +82,7 @@
     {
       "id": "R-07f6763173dd",
       "section": "Manifest format > Artifact object > Encodings",
-      "line": 192,
+      "line": 199,
       "normative": true,
       "keywords": [
         "MUST"
@@ -92,7 +92,7 @@
     {
       "id": "R-70cd3e17705f",
       "section": "Manifest format > Timestamps",
-      "line": 229,
+      "line": 236,
       "normative": true,
       "keywords": [
         "MUST"
@@ -102,7 +102,7 @@
     {
       "id": "R-8a22476cd3e9",
       "section": "Manifest format > Manifest hash calculation",
-      "line": 264,
+      "line": 271,
       "normative": true,
       "keywords": [
         "MUST NOT"
@@ -112,7 +112,7 @@
     {
       "id": "R-1f8abe3f2474",
       "section": "Manifest format > Manifest hash calculation",
-      "line": 272,
+      "line": 279,
       "normative": true,
       "keywords": [
         "MUST"
@@ -122,7 +122,7 @@
     {
       "id": "R-521ce49991bc",
       "section": "Manifest format > Manifest hash calculation",
-      "line": 278,
+      "line": 285,
       "normative": true,
       "keywords": [
         "MUST"
@@ -132,7 +132,7 @@
     {
       "id": "R-f6714aaf47a2",
       "section": "Manifest format > Manifest hash calculation",
-      "line": 290,
+      "line": 297,
       "normative": true,
       "keywords": [
         "MUST"
@@ -142,7 +142,7 @@
     {
       "id": "R-048ad3115781",
       "section": "Signing > Key identity and trust",
-      "line": 324,
+      "line": 331,
       "normative": true,
       "keywords": [
         "MUST"
@@ -152,7 +152,7 @@
     {
       "id": "R-767fa3150e1f",
       "section": "Signing > GPG (GnuPG)",
-      "line": 334,
+      "line": 341,
       "normative": true,
       "keywords": [
         "MUST NOT",
@@ -163,7 +163,7 @@
     {
       "id": "R-c5d71670b715",
       "section": "Signing > PKCS#7 (X.509)",
-      "line": 357,
+      "line": 364,
       "normative": true,
       "keywords": [
         "MUST"
@@ -173,7 +173,7 @@
     {
       "id": "R-8c2195ff55f7",
       "section": "Signing > Sigstore (keyless), informative",
-      "line": 386,
+      "line": 393,
       "normative": false,
       "keywords": [
         "MUST",
@@ -184,7 +184,7 @@
     {
       "id": "R-b1c293a7a725",
       "section": "Signing > One signature per manifest",
-      "line": 401,
+      "line": 408,
       "normative": true,
       "keywords": [
         "MUST"
@@ -194,7 +194,7 @@
     {
       "id": "R-0a7db531b022",
       "section": "Verification",
-      "line": 421,
+      "line": 428,
       "normative": true,
       "keywords": [
         "MUST NOT",
@@ -206,7 +206,7 @@
     {
       "id": "R-8d2175046f8a",
       "section": "Verification",
-      "line": 429,
+      "line": 436,
       "normative": true,
       "keywords": [
         "MUST",
@@ -217,7 +217,7 @@
     {
       "id": "R-59a805d97909",
       "section": "Chaining",
-      "line": 509,
+      "line": 516,
       "normative": true,
       "keywords": [
         "MUST"
@@ -227,7 +227,7 @@
     {
       "id": "R-a32b79d01cf9",
       "section": "Chaining",
-      "line": 513,
+      "line": 520,
       "normative": true,
       "keywords": [
         "MUST"
@@ -237,7 +237,7 @@
     {
       "id": "R-b9587d222b96",
       "section": "Domain extension model > Extension rules",
-      "line": 554,
+      "line": 561,
       "normative": true,
       "keywords": [
         "MAY"
@@ -247,7 +247,7 @@
     {
       "id": "R-70714d9f4349",
       "section": "Client-side collection manifest > Collection verification",
-      "line": 613,
+      "line": 620,
       "normative": true,
       "keywords": [
         "MUST"
@@ -257,7 +257,7 @@
     {
       "id": "R-d0166616a268",
       "section": "Conformance",
-      "line": 683,
+      "line": 690,
       "normative": true,
       "keywords": [
         "MUST"
@@ -267,7 +267,7 @@
     {
       "id": "R-f8c15bbc6061",
       "section": "Conformance",
-      "line": 692,
+      "line": 699,
       "normative": true,
       "keywords": [
         "MAY"
@@ -277,7 +277,7 @@
     {
       "id": "R-3296ff3016f4",
       "section": "Appendices > Test keys for the examples",
-      "line": 724,
+      "line": 731,
       "normative": false,
       "keywords": [
         "MUST NOT"
@@ -287,7 +287,7 @@
     {
       "id": "R-13a531949942",
       "section": "Appendices > Worked example",
-      "line": 768,
+      "line": 775,
       "normative": false,
       "keywords": [
         "MUST"

@@ -130,6 +130,13 @@ def main() -> None:
     org = SOURCE.read_text(encoding="utf-8")
     title = keyword(org, "TITLE").split(":")[0].strip()
     author = keyword(org, "AUTHOR")
+    ins = keyword(org, "AUTHOR_INS")
+    author_org = keyword(org, "AUTHOR_ORG")
+    email = keyword(org, "AUTHOR_EMAIL")
+    street = keyword(org, "AUTHOR_STREET")
+    city = keyword(org, "AUTHOR_CITY")
+    code = keyword(org, "AUTHOR_CODE")
+    country = keyword(org, "AUTHOR_COUNTRY")
 
     sections = split_sections(pandoc(SOURCE))
     abstract = next(body for name, body in sections if name == "Abstract")
@@ -160,7 +167,14 @@ def main() -> None:
         "stand_alone: yes\n"
         "pi: [toc, sortrefs, symrefs]\n"
         "author:\n"
-        f" - name: {author}\n"
+        f" - ins: {ins}\n"
+        f"   name: {author}\n"
+        f"   org: {author_org}\n"
+        f"   street: {street}\n"
+        f"   city: {city}\n"
+        f"   code: {code}\n"
+        f"   country: {country}\n"
+        f"   email: {email}\n"
         "normative:\n"
         f"{refs(cited, NORMATIVE)}"
         f"{'informative:' + chr(10) + refs(cited, INFORMATIVE) if cited & INFORMATIVE else ''}"
