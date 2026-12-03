@@ -181,7 +181,11 @@ the root or not. It MUST read from nothing but a regular file. Check
 and open MUST be one operation: a verifier that first tests a path
 and then opens it can be raced by a change to the file system in
 between (on POSIX systems, open every component with =O_NOFOLLOW=
-relative to the directory handle of the previous one).
+relative to the directory handle of the previous one). Where the
+delivery arrives as supplied files rather than a file system (for
+example a browser receiving blobs), there are no links to follow and
+this rule is vacuous; path vetting, byte counting and matching by
+exact path still apply, and a name with no supplied file fails.
 
 *** Artifact size
 

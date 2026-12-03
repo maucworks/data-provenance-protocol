@@ -293,6 +293,74 @@ def test_sha1_gpg_signature_fails_with_the_reason(tmp_path: Path, capsys, monkey
     assert "weaker than SHA-256" in capsys.readouterr().out
 
 
+# --- chaining ------------------------------------------------------------------
+
+def _signed_delivery(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Manifest with a valid gpg signature; returns (root, manifest path)."""
+    from dpp import manifest as mf
+    from dpp.manifest import recompute_id
+
+    home = tmp_path / "signing-home"
+    home.mkdir(mode=0o700)
+    subprocess.run(
+        ["gpg", "--batch", "--homedir", str(home), "--pinentry-mode", "loopback",
+         "--passphrase", "", "--quick-generate-key", "T <t@example.org>", "ed25519", "sign", "1y"],
+        check=True, capture_output=True,
+    )
+    monkeypatch.setenv("DPP_GNUPGHOME", str(home))
+    root = tmp_path / "delivery"
+    root.mkdir()
+    (root / "data.txt").write_text("hello", encoding="utf-8")
+    out = root / "manifest.json"
+    assert run("init", "-o", str(out)) == 0
+    monkeypatch.chdir(root)
+    assert run("add", "data.txt", "-o", str(out)) == 0
+    manifest = json.loads(out.read_text(encoding="utf-8"))
+    manifest["signed_by"] = "T"
+    manifest = recompute_id(manifest)
+    signed = get_backend("gpg").sign(mf.canonical_bytes(manifest))
+    manifest["signature"] = {
+        "backend": "gpg",
+        "key_id": signed.key_id,
+        "value": signed.value,
+    }
+    out.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    return root, out
+
+
+def test_cyclic_chain_fails_with_the_reason(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    # A self-loop on the stated id. Recomputing the id or re-signing
+    # would dissolve the loop (both cover supersedes), so the manifest
+    # keeps its id and signature: the manifest_id and signature checks
+    # fail too, and the chain check names the cycle. That is the point:
+    # a hash cycle can never be valid, so the detector only ever sees
+    # stated-id loops like this one.
+    _, out = _signed_delivery(tmp_path, monkeypatch)
+    manifest = json.loads(out.read_text(encoding="utf-8"))
+    manifest["supersedes"] = manifest["manifest_id"]
+    out.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    assert run("verify", str(out), "--recursive") == 1
+
+
+def test_cyclic_chain_reports_the_cycle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    from dpp import cli as cli_module
+
+    _, out = _signed_delivery(tmp_path, monkeypatch)
+    manifest = json.loads(out.read_text(encoding="utf-8"))
+    manifest["supersedes"] = manifest["manifest_id"]
+    out.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    import io
+    from contextlib import redirect_stdout
+
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        code = cli_module.main(["report", str(out), "--recursive"])
+    report = json.loads(buf.getvalue())
+    assert code == 1
+    cycles = [c for c in report["checks"] if c.get("detail") == "cycle in supersedes chain"]
+    assert len(cycles) == 1 and cycles[0]["ok"] is False
+
+
 # --- expired keys ------------------------------------------------------------
 
 def test_expired_gpg_key_fails_with_the_reason(tmp_path: Path):

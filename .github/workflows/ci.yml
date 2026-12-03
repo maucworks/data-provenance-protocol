@@ -135,6 +135,7 @@ jobs:
         run: |
           python build-requirements.py
           git diff --exit-code -- requirements.json || (echo "requirements.json is stale: run build-requirements.py and commit" && exit 1)
+          python check-coverage.py
 
       - name: kramdown-rfc and xml2rfc
         working-directory: spec

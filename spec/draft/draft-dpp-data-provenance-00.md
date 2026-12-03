@@ -155,7 +155,7 @@ The characters `\`, `:`, `*`, `?`, `"`, `<`, `>` and `|` are excluded because th
 
 The schemas enforce the character rules. NFC, the byte lengths, and the uniqueness rules are verifier checks. A verifier MUST vet every path of a manifest before it reads any file.
 
-A verifier MUST open each path relative to the delivery root without following a symbolic link in any component, and MUST fail the artifact if a component is a symbolic link, whether it points outside the root or not. It MUST read from nothing but a regular file. Check and open MUST be one operation: a verifier that first tests a path and then opens it can be raced by a change to the file system in between (on POSIX systems, open every component with `O_NOFOLLOW` relative to the directory handle of the previous one).
+A verifier MUST open each path relative to the delivery root without following a symbolic link in any component, and MUST fail the artifact if a component is a symbolic link, whether it points outside the root or not. It MUST read from nothing but a regular file. Check and open MUST be one operation: a verifier that first tests a path and then opens it can be raced by a change to the file system in between (on POSIX systems, open every component with `O_NOFOLLOW` relative to the directory handle of the previous one). Where the delivery arrives as supplied files rather than a file system (for example a browser receiving blobs), there are no links to follow and this rule is vacuous; path vetting, byte counting and matching by exact path still apply, and a name with no supplied file fails.
 
 ### Artifact size
 
