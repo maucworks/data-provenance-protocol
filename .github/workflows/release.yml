@@ -66,6 +66,7 @@ jobs:
 
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
+          packages-dir: dist-release
           repository-url: https://test.pypi.org/legacy/
 
   publish-pypi:
@@ -85,3 +86,5 @@ jobs:
           path: dist-release
 
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist-release
