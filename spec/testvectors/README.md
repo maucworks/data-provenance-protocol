@@ -14,3 +14,37 @@ Language-agnostic vectors and data tables for the DPP specification.
   SHA-256: `cdd49e55eae3bbf1f0a3f6580c974a0263cb86a6a08daa10fbf705b4808a56f7`
 - `generate_casefold.py` (CC0-1.0): derives `casefold-15.0.0.json` from the
   data file and checks its SHA-256. Run `python3 spec/testvectors/generate_casefold.py`.
+- `verification-v1.json`: end-to-end verification vectors (WP-02). Each
+  vector carries a manifest, the file set that goes with it, the caller
+  inputs (trust keys/identities, collection responses) and the expected
+  checks per implementation (`expect_cli`, `expect_web`).
+- `generate_verification.py` (CC0-1.0): builds `verification-v1.json`.
+  Hashes (hashlib) and manifest ids (a minimal JCS in the script, stdlib
+  only, ASCII manifests) are computed. Signatures are filled with raw
+  `gpg`/`openssl` over the canonical bytes, never with the code under
+  test. Public halves of the vector keys live in `keys/`; their secrets
+  are throwaway and destroyed after the one-off signing (make fresh ones
+  to regenerate):
+
+  ```bash
+  export VH=$(mktemp -d) && chmod 700 $VH
+  gpg --batch --homedir $VH --pinentry-mode loopback --passphrase "" \
+    --quick-generate-key "DPP Vectors <vectors@mauc.nl>" rsa2048 sign 1y
+  openssl req -x509 -newkey rsa:2048 -keyout vec.key -out vec.crt \
+    -days 2 -nodes -subj "/CN=DPP Vectors"
+  python3 spec/testvectors/generate_verification.py \
+    --gpg-home $VH --gpg-key "$(gpg --batch --homedir $VH --list-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')" \
+    --pkcs7-cert vec.crt --pkcs7-key vec.key
+  rm -rf "$VH" vec.key vec.crt
+  ```
+
+  Runners compare (check id, outcome) pairs in order; detail strings are
+  not compared. Check ids are canonical across implementations
+  (`schema`, `manifest_id`, `signature`, `trusted signer`,
+  `sources: unique names`, `artifact:<path>`, `source:<name>`,
+  `--response <name>`, `chain`, `manifest.parse`). Known asymmetries are
+  encoded in the vectors, not in the runners: the web demo reports
+  signatures as `unverifiable` (CLI-only) and emits `manifest.parse`
+  and `chain` rows the CLI does not have; the CLI reports a missing
+  collection body differently from a missing file. Any new asymmetry
+  must be written down here, not special-cased in a runner.
