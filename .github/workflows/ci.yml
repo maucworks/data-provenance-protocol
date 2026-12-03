@@ -48,7 +48,7 @@ jobs:
 
       - name: Tests
         working-directory: cli
-        run: python -m pytest -q --cov=dpp --cov-report=term
+        run: python -m pytest -q --cov=dpp --cov-report=term --cov-fail-under=80
 
       - name: Build wheel and sdist
         working-directory: cli
