@@ -269,7 +269,7 @@
     {
       "id": "R-d0166616a268",
       "section": "Conformance",
-      "line": 699,
+      "line": 703,
       "normative": true,
       "keywords": [
         "MUST"
@@ -279,7 +279,7 @@
     {
       "id": "R-f8c15bbc6061",
       "section": "Conformance",
-      "line": 708,
+      "line": 712,
       "normative": true,
       "keywords": [
         "MAY"
@@ -289,7 +289,7 @@
     {
       "id": "R-3296ff3016f4",
       "section": "Appendices > Test keys for the examples",
-      "line": 740,
+      "line": 744,
       "normative": false,
       "keywords": [
         "MUST NOT"
@@ -299,7 +299,7 @@
     {
       "id": "R-13a531949942",
       "section": "Appendices > Worked example",
-      "line": 784,
+      "line": 788,
       "normative": false,
       "keywords": [
         "MUST"
