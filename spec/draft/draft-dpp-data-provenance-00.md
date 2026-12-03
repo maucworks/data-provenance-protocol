@@ -434,6 +434,8 @@ A collection manifest has no `artifacts`. Steps 1 to 4 of "Verification" apply u
 2.  If no body is supplied, the entry is **unverifiable**. The manifest proves that the collector recorded this hash, not that the source ever served it.
 3.  If `server_manifest` is present, it is the `manifest_id` of the source's own manifest. When the caller supplies that manifest, verify it as a server-side manifest and check that its recomputed `manifest_id` equals the value. When it is not supplied, the entry is **unverifiable**.
 
+Like a server-side manifest, a collection manifest can carry `extensions` (see "Domain extension model"), for example per-source provenance records of the collection run.
+
 # Discovery
 
 How a verifier finds the manifest for a given dataset:

@@ -52,6 +52,10 @@
     "metadata": {
       "type": "object"
     },
+    "extensions": {
+      "type": "object",
+      "description": "Domain-specific extensions keyed by domain identifier"
+    },
     "signed_by": {
       "type": "string"
     },

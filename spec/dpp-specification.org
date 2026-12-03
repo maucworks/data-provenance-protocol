@@ -650,6 +650,10 @@ of =sources=:
    =manifest_id= equals the value. When it is not supplied, the
    entry is *unverifiable*.
 
+Like a server-side manifest, a collection manifest can carry
+=extensions= (see "Domain extension model"), for example per-source
+provenance records of the collection run.
+
 * Discovery
 
 How a verifier finds the manifest for a given dataset:
