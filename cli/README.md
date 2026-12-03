@@ -24,10 +24,14 @@ dpp verify manifest.json
 dpp report manifest.json
 ```
 
+`init` and `add` build the manifest up: their output is not schema-valid
+until `sign` has added `signed_by` and `signature`. Only the signed
+manifest verifies.
+
 The CLI runs on Python 3.12. External binaries: `gpg` >= 2.2 for the `gpg`
-backend and `openssl` for the `pkcs7` backend (the Sigstore backend, which
-is experimental, needs the `sigstore` package). The `gpg` version is
-documented here but not checked by the CLI. Signing is non-interactive:
+backend (older versions are refused with a clear message) and `openssl`
+for the `pkcs7` backend (the Sigstore backend, which is experimental,
+needs the `sigstore` package). Signing is non-interactive:
 
 - Key without passphrase: works without input.
 - Key with passphrase: set `DPP_GPG_PASSPHRASE`; without that var

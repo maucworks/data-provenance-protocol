@@ -108,8 +108,10 @@ A DPP manifest is a JSON document ({{RFC8259}}) with the following structure. Th
 | manifest_id | string | URN with hash of the manifest (excluding signature and manifest_id) |
 | created | string ({{RFC3339}}, UTC) | Manifest creation timestamp (see "Timestamps") |
 | artifacts | array of artifact | List of data files covered by this manifest |
-| signed_by | string | Identifier of the signing entity |
+| signed_by | string | Identifier of the signing entity (a free-form claim, see below) |
 | signature | signature object | Cryptographic signature over the canonical manifest |
+
+`signed_by` is a free-form claim by the manifest author, not an established identity: it MAY be any string, and it does not have to match the signing key. A verifier MUST report it as claimed and MUST NOT treat it as proof of who signed (see "Key identity and trust").
 
 ## Optional fields
 

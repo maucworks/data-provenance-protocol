@@ -34,6 +34,7 @@ run outside the test suite whose evidence is kept in the repo.
 | R-521ce49991bc | UTF-8 without BOM, dup keys and surrogates after unescaping, 1.0 equals 1 | Web `json.test.ts` and `verify.test.ts`, `test_canonical_edge.py`, `test_canonicalization_vectors.py` |
 | R-f6714aaf47a2 | JCS vectors normative, implementations reproduce all | `test_canonicalization_vectors.py`, web canonical tests over the same file |
 | R-048ad3115781 | Report the established signer; unknown signer is not a failure | `test_verify_options.py` (signer reported, trust policy), vectors (trusted signer rows) |
+| R-51c33bec7d45 | signed_by is a free-form claim; report as claimed, never as proof | Web `verify.test.ts` (signer shown as claim, "not an established identity"), `test_verify_options.py` (signer reported alongside key_id), cold-reader test WP-17 (both readers set free-form names, both verifiers echo them) |
 | R-767fa3150e1f | GPG rules: detached armor, full fingerprint, digest SHA-256+, expired/revoked fail | `test_gpg_backend.py` (roundtrip, fingerprint rules, SHA-1/SHA-512 digests, expired and revoked fixtures, version floor), `test_verify_options.py` (CLI reason surfacing), vectors v1 (gpg) |
 | R-c5d71670b715 | PKCS#7 rules: DER CMS, full cert fingerprint, digest SHA-256+ | `test_pkcs7_backend.py` (roundtrip, tamper, SHA-1/SHA-512 digests, policy matrix), vectors v4 |
 | R-b1c293a7a725 | Exactly one signature object, one signed_by | `test_examples.py` (invalid-signature-array rejected), schema tests |
