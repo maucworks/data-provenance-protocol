@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from dpp.signing import SignatureResult, SigningError, get_backend
+from dpp.signing.pkcs7 import _check_digest_oids, _digest_oids
 
 
 @pytest.fixture
@@ -87,3 +88,77 @@ def test_pkcs7_fingerprint_suffix_rejected(self_signed_cert: tuple[Path, Path]):
         backend="pkcs7", key_id=signed.key_id[-16:], value=signed.value
     )
     assert backend.verify(b"payload", short) is False
+
+
+def _cms_sign(cert: Path, key: Path, data: bytes, digest: str, tmp_path: Path) -> bytes:
+    """Raw openssl CMS signature with an explicit digest (the backend
+    signs with the default, so the weak one is made by hand)."""
+    data_file = tmp_path / "payload.bin"
+    sig_file = tmp_path / f"{digest.lower()}.der"
+    data_file.write_bytes(data)
+    subprocess.run(
+        ["openssl", "cms", "-sign", "-binary", "-in", str(data_file),
+         "-signer", str(cert), "-inkey", str(key), "-md", digest,
+         "-outform", "DER", "-out", str(sig_file)],
+        check=True, capture_output=True,
+    )
+    return sig_file.read_bytes()
+
+
+def test_pkcs7_sha1_digest_fails_with_the_reason(self_signed_cert, tmp_path: Path):
+    import base64
+
+    cert, key = self_signed_cert
+    raw = _cms_sign(cert, key, b"digest policy payload", "sha1", tmp_path)
+    backend = get_backend("pkcs7", cert_path=str(cert), key_path=str(key))
+    res = SignatureResult(
+        backend="pkcs7", key_id=backend.sign(b"payload").key_id,
+        value=base64.b64encode(raw).decode("ascii"),
+    )
+    with pytest.raises(SigningError, match="(?i)sha1|weaker|1.3.14.3.2.26"):
+        backend.verify(b"digest policy payload", res)
+
+
+def test_pkcs7_sha512_digest_is_accepted(self_signed_cert, tmp_path: Path):
+    import base64
+
+    cert, key = self_signed_cert
+    raw = _cms_sign(cert, key, b"digest policy payload", "sha512", tmp_path)
+    backend = get_backend("pkcs7", cert_path=str(cert), key_path=str(key))
+    res = SignatureResult(
+        backend="pkcs7", key_id=backend.sign(b"payload").key_id,
+        value=base64.b64encode(raw).decode("ascii"),
+    )
+    assert backend.verify(b"digest policy payload", res) is True
+
+
+def test_pkcs7_digest_oids_reads_both_contexts(self_signed_cert, tmp_path: Path):
+    cert, key = self_signed_cert
+    backend = get_backend("pkcs7", cert_path=str(cert), key_path=str(key))
+    raw = backend.sign(b"payload").value
+    import base64
+
+    digests, schemes = _digest_oids(base64.b64decode(raw))
+    assert digests and all(
+        oid == "2.16.840.1.101.3.4.2.1" for oid in digests
+    ), digests
+    assert not any(oid in schemes for oid in digests)
+
+
+def test_pkcs7_digest_policy_matrix():
+    sha256 = "2.16.840.1.101.3.4.2.1"
+    sha512 = "2.16.840.1.101.3.4.2.3"
+    rsa_sha256 = "1.2.840.113549.1.1.11"
+    rsa_sha1 = "1.2.840.113549.1.1.5"
+    # Strong digest, strong or unknown outer scheme: pass.
+    _check_digest_oids([sha256], [rsa_sha256])
+    _check_digest_oids([sha512], ["1.2.3.4"])
+    _check_digest_oids([], [])
+    # Weak or unknown message digest: fail.
+    with pytest.raises(SigningError, match="(?i)weaker"):
+        _check_digest_oids(["1.3.14.3.2.26"], [rsa_sha256])
+    with pytest.raises(SigningError, match="(?i)weaker"):
+        _check_digest_oids(["9.9.9.9"], [rsa_sha256])
+    # Weak outer scheme with a strong digest: fail.
+    with pytest.raises(SigningError, match="(?i)weaker"):
+        _check_digest_oids([sha256], [rsa_sha1])

@@ -245,6 +245,54 @@ def test_a_sigstore_signed_manifest_is_unverifiable_by_default(
     assert run("verify", str(path)) == 3
 
 
+# --- digest policy -----------------------------------------------------------
+
+def test_sha1_gpg_signature_fails_with_the_reason(tmp_path: Path, capsys, monkeypatch: pytest.MonkeyPatch):
+    import base64
+
+    from dpp import manifest as mf
+    from dpp.manifest import recompute_id
+
+    home = tmp_path / "signing-home"
+    home.mkdir(mode=0o700)
+    subprocess.run(
+        ["gpg", "--batch", "--homedir", str(home), "--pinentry-mode", "loopback",
+         "--passphrase", "", "--quick-generate-key", "T <t@example.org>", "ed25519", "sign", "1y"],
+        check=True, capture_output=True,
+    )
+    monkeypatch.setenv("DPP_GNUPGHOME", str(home))
+    root = tmp_path / "delivery"
+    root.mkdir()
+    (root / "data.txt").write_text("hello", encoding="utf-8")
+    out = root / "manifest.json"
+    assert run("init", "-o", str(out)) == 0
+    monkeypatch.chdir(root)
+    assert run("add", "data.txt", "-o", str(out)) == 0
+    manifest = json.loads(out.read_text(encoding="utf-8"))
+    manifest["signed_by"] = "T"
+    raw = subprocess.run(
+        ["gpg", "--batch", "--homedir", str(home), "--pinentry-mode", "loopback",
+         "--passphrase", "", "--local-user", "T", "--digest-algo", "SHA1",
+         "--detach-sign", "--armor"],
+        input=mf.canonical_bytes(manifest), check=True, capture_output=True,
+    ).stdout
+    out_fp = subprocess.run(
+        ["gpg", "--batch", "--homedir", str(home), "--list-keys", "--with-colons"],
+        check=True, capture_output=True, text=True,
+    ).stdout
+    fingerprint = next(
+        line.split(":")[9] for line in out_fp.splitlines() if line.startswith("fpr")
+    ).lower()
+    manifest["signature"] = {
+        "backend": "gpg",
+        "key_id": fingerprint,
+        "value": base64.b64encode(raw).decode("ascii"),
+    }
+    out.write_text(json.dumps(recompute_id(manifest), indent=2), encoding="utf-8")
+    assert run("verify", str(out)) == 1
+    assert "weaker than SHA-256" in capsys.readouterr().out
+
+
 # --- expired keys ------------------------------------------------------------
 
 def test_expired_gpg_key_fails_with_the_reason(tmp_path: Path):
