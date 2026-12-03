@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.1.1 (3 Dec 2026)
+
+Security and errata release over 0.1.0.
+
+- Digest enforcement in both backends: signatures weaker than
+  SHA-256 fail verification with a reason (spec S3). GPG refuses to
+  run against gpg < 2.2.
+- Key-policy tests: expired and revoked GPG keys fail with a reason;
+  static fixtures (public halves only) because GnuPG cannot revoke
+  without a TTY.
+- End-to-end verification vectors: 18 vectors in
+  `spec/testvectors/verification-v1.json` with CLI and web runners
+  comparing (check, outcome) pairs.
+- Collection manifests accept optional `extensions` (backward
+  compatible erratum; the extension model promises it).
+- Spec clarifications: symlink rule vacuous for supplied files (S2),
+  `signed_by` is a free-form claim, never proof of identity.
+- Conformance index: `spec/COVERAGE.md` maps all requirements to
+  tests; `check-coverage.py` and a coverage floor of 80 run in CI.
+- CI: trusted publishing to PyPI/TestPyPI, GHCR mirror image of the
+  web demo, Pages deployment of the `$id` URLs.
+- Web demo: inline SVG favicon; Lighthouse 100/100; Playwright
+  no-requests-during-verify check.
+
 ## 0.1.0 (3 Dec 2026)
 
 First release. Reference CLI for the Data Provenance Protocol (DPP)
