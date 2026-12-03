@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "dpp"
+name = "data-provenance-protocol"
 version = "0.1.0"
 description = "Data Provenance Protocol reference CLI (init, add, sign, verify, report)"
 readme = "README.md"

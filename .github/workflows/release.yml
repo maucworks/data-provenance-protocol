@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: CC0-1.0
+name: release
+
+# Publish the CLI to PyPI via trusted publishing (no API token).
+#
+# - Tag `dpp-0.1.0rc1` (or any tag with `rc`) goes to TestPyPI.
+# - Tag `dpp-0.1.0` (no `rc`) goes to PyPI and claims the name.
+# - Manual runs default to TestPyPI.
+#
+# The pending publishers on pypi.org and test.pypi.org expect exactly:
+# owner maucworks, repo data-provenance-protocol, workflow release.yml,
+# environment pypi (production) or testpypi (testing).
+
+on:
+  push:
+    tags: ["dpp-*"]
+  workflow_dispatch:
+    inputs:
+      destination:
+        description: "Where to publish"
+        type: choice
+        options: [testpypi, pypi]
+        default: testpypi
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build sdist and wheel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build and check the distributions
+        working-directory: cli
+        run: |
+          python -m pip install build twine
+          python -m build --outdir ../dist-release
+          python -m twine check ../dist-release/*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist-release/*
+
+  publish-testpypi:
+    name: Publish to TestPyPI
+    needs: [build]
+    if: >-
+      (github.event_name == 'push' && contains(github.ref_name, 'rc')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.destination == 'testpypi')
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    environment: testpypi
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist-release
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  publish-pypi:
+    name: Publish to PyPI
+    needs: [build]
+    if: >-
+      (github.event_name == 'push' && !contains(github.ref_name, 'rc')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.destination == 'pypi')
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    environment: pypi
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist-release
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
