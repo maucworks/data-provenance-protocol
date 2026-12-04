@@ -13,9 +13,8 @@ for the full plan; this directory is the running prototype.
   `httpx` (the app-onderlegger venv has them all).
 - `gpg` >= 2.2 for the demo signing key (generated on first run,
   documented as a throwaway).
-- `dpp` on PATH: the released `data-provenance-protocol` package
-  (0.1.1 or later, for the collection `extensions` field) or an
-  editable install of `cli/`.
+- `dpp` on PATH: `pip install data-provenance-protocol==0.1.1`
+  (the collection `extensions` field needs 0.1.1+).
 - Network access to PDOK and 3DBAG (open services, no key).
 
 ## Run (about a minute, radius 25 m)
