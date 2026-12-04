@@ -1,0 +1,6 @@
+name: Demo House
+site: Demo Site
+footprint: {width: 8000.0, depth: 6000.0}
+wall_thickness: 300.0
+storey_height: 3000.0
+storeys: 2
