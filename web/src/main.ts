@@ -1,3 +1,4 @@
+import "@fontsource/inter";
 import { entriesFromDrop, filesFromEntries, filesFromInput } from "./intake";
 import {
   serializeReport,
@@ -9,6 +10,7 @@ import {
   type SuppliedFile,
   type Verdict,
 } from "./verify";
+import { expandDeliveryZip, listedPaths, ZipIntakeError } from "./zip";
 
 const OUTCOME_TEXT: Record<Outcome, string> = {
   pass: "Pass",
@@ -229,14 +231,46 @@ function setPredecessors(files: readonly SuppliedFile[]): void {
   void runVerification();
 }
 
+async function setZip(zips: readonly File[]): Promise<void> {
+  const status = el("zip-status");
+  if (zips.length === 0) {
+    status.textContent = "Choose a .zip delivery.";
+    return;
+  }
+  if (zips.length > 1) {
+    status.textContent = "Choose one ZIP at a time; only the first was used.";
+  }
+  let delivery;
+  try {
+    delivery = await expandDeliveryZip(zips[0]);
+  } catch (error) {
+    status.textContent =
+      error instanceof ZipIntakeError ? error.message : "the ZIP could not be read";
+    return;
+  }
+  state.manifest = delivery.manifest;
+  state.files = merge(state.files, delivery.files);
+  const listed = listedPaths(await delivery.manifest.blob.text());
+  const covered =
+    listed === null ? null : delivery.files.filter((file) => listed.has(file.path)).length;
+  status.textContent =
+    `${zips[0].name}: ${delivery.totalFiles} file(s), manifest found.` +
+    (covered === null
+      ? ""
+      : ` ${covered} listed in the manifest; the rest is ignored.`);
+  renderInputs();
+  void runVerification();
+}
+
 function clearAll(): void {
   state.manifest = null;
   state.files = [];
   state.predecessors = [];
   state.report = null;
-  for (const id of ["manifest-input", "files-input", "folder-input", "predecessor-input"]) {
+  for (const id of ["manifest-input", "files-input", "folder-input", "predecessor-input", "zip-input"]) {
     (el(id) as HTMLInputElement).value = "";
   }
+  el("zip-status").textContent = "No ZIP selected.";
   renderInputs();
   renderReport(null);
   state.run++;
@@ -292,9 +326,23 @@ function init(): void {
   el<HTMLInputElement>("predecessor-input").addEventListener("change", (event) => {
     setPredecessors(filesFromInput((event.target as HTMLInputElement).files ?? []));
   });
+  el<HTMLInputElement>("zip-input").addEventListener("change", (event) => {
+    const files = Array.from((event.target as HTMLInputElement).files ?? []);
+    void setZip(files);
+  });
 
   wireDropZone(document.querySelector<HTMLElement>('[data-zone="manifest"]')!, setManifest, false);
   wireDropZone(document.querySelector<HTMLElement>('[data-zone="files"]')!, setFiles, true);
+  wireDropZone(
+    document.querySelector<HTMLElement>('[data-zone="zip"]')!,
+    (files) => {
+      const zips = files
+        .map((file) => file.blob)
+        .filter((blob): blob is File => blob instanceof File);
+      void setZip(zips);
+    },
+    true,
+  );
 
   el("clear-button").addEventListener("click", clearAll);
   el("download-button").addEventListener("click", downloadReport);

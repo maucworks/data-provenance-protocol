@@ -114,6 +114,25 @@ path:
 - The symbolic-link rule of the specification cannot apply to blobs. The page
   never follows links, because it never sees a file system.
 
+### Delivery ZIP
+
+A delivery ZIP (for example a configurator export or an onderlegger
+delivery) can be dropped on section 0 instead of assembling the files by
+hand. The ZIP is opened locally in the browser; nothing is uploaded:
+
+- The manifest must be `manifest.json` at the root of the ZIP. Nested
+  manifests are treated as ordinary unmatched files.
+- Entries map by their ZIP path, exactly like supplied files. Missing
+  entries fail the same way.
+- Extra entries the manifest does not list are ignored; the page reports
+  how many of the ZIP's files the manifest covers.
+- Unsafe entry names (absolute paths, drive letters, `..` segments) fail
+  the whole ZIP. Nested ZIPs are treated as opaque files, never recursed
+  into. Size and entry-count caps blunt zip bombs; the limits are wide
+  enough for real deliveries (a few MB) with large margin.
+- Unpacking runs on the main thread (no Web Workers), so the
+  no-network-during-verification guarantee and the CSP are unaffected.
+
 ## Running
 
 Requirements: Node.js 22 LTS (pinned in `../.node-version`). The page needs a
