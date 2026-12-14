@@ -7,11 +7,18 @@ the output by hand. Title, author and date are read from the org keywords.
 Requires ``pandoc``. Long lines in code blocks are folded as in RFC 8792
 (the org source stays unfolded and exact).
 
-Turning the markdown into XML and text needs ``kramdown-rfc`` and ``xml2rfc``:
+Turning the markdown into XML and text needs ``kramdown-rfc`` and ``xml2rfc``.
+The full submission pipeline (v2 to v3 conversion plus both idnits gates)
+lives in ``spec/build-submit.sh``; run that instead of the steps below:
 
-    python3 spec/build-draft.py
-    kramdown-rfc spec/draft/draft-dpp-data-provenance-00.md > draft.xml
-    xml2rfc --text --html draft.xml
+    spec/build-submit.sh [REV]      # default REV is 00
+
+Manual steps (what build-submit.sh automates):
+
+    python3 spec/build-draft.py [REV]
+    kramdown-rfc spec/draft/draft-dpp-data-provenance-<REV>.md > v2.xml
+    xml2rfc --v2v3 v2.xml -o draft-dpp-data-provenance-<REV>.xml
+    xml2rfc --text draft-dpp-data-provenance-<REV>.xml
 
 ``kramdown-rfc`` downloads the RFC reference entries, so it needs network
 access and a readable OpenSSL certificate file. On Void Linux, Ruby looks for
@@ -30,7 +37,13 @@ from pathlib import Path
 
 SPEC = Path(__file__).resolve().parent
 SOURCE = SPEC / "dpp-specification.org"
-DOCNAME = "draft-dpp-data-provenance-00"
+# Optional argv[1] overrides the revision: `build-draft.py 01` writes
+# draft-dpp-data-provenance-01.md. Default stays -00 (the published draft).
+DOCNAME = (
+    f"draft-dpp-data-provenance-{sys.argv[1]}"
+    if len(sys.argv) > 1
+    else "draft-dpp-data-provenance-00"
+)
 OUTPUT = SPEC / "draft" / f"{DOCNAME}.md"
 
 NORMATIVE = {2119, 8174, 8785, 3339, 8259, 6234, 9580, 5652, 7493, 4648}
