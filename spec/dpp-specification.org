@@ -24,7 +24,7 @@ key. It needs no server and no connection to the source. The protocol
 is independent of any data domain, and independent of the signing
 backend.
 
-* Protocol overview
+* Introduction
 
 Data Provenance Protocol (DPP) is a domain-independent protocol for
 cryptographically verifiable data provenance on the internet. It
@@ -558,7 +558,7 @@ object.
     "bim-ifc": {
       "project_id": "KANTOOR-2026-01",
       "ifc_schema": "IFC4",
-      "authoring_tool": "ifckit v0.2.1",
+      "authoring_tool": "ifckit v0.2.2",
       "coordinate_system": "EPSG:7415"
     }
   }
@@ -781,9 +781,9 @@ Remove =signature= and =manifest_id=, then serialize with JCS. The
 canonical bytes are one line of UTF-8, shown here without the final
 newline:
 
-#+BEGIN_EXAMPLE
+#+BEGIN_SRC json
 {"artifacts":[{"hash":"sha256:5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03","path":"hello.txt","size":6}],"created":"2026-09-01T10:00:00Z","schema":"dpp/1.0","signed_by":"Example Org","supersedes":null}
-#+END_EXAMPLE
+#+END_SRC
 
 The SHA-256 of those bytes gives the =manifest_id= shown above. The
 file =canonicalization-v1.json=, published next to this specification,

@@ -39,15 +39,15 @@ The Data Provenance Protocol (DPP) lets a party show that a body of data comes f
 
 --- middle
 
-# Protocol overview
+# Introduction
 
 Data Provenance Protocol (DPP) is a domain-independent protocol for cryptographically verifiable data provenance on the internet. It defines:
 
--   A manifest format (JSON) for declaring data origin and integrity
--   A signing procedure supporting multiple backends
--   Verification semantics that work offline
--   A domain extension model without protocol changes
--   An optional chaining mechanism for provenance chains
+- A manifest format (JSON) for declaring data origin and integrity
+- A signing procedure supporting multiple backends
+- Verification semantics that work offline
+- A domain extension model without protocol changes
+- An optional chaining mechanism for provenance chains
 
 DPP is self-contained: a manifest travels with the data. Verification requires the manifest, the data, and the signer's public key: no server, no platform, no live connection to the source.
 
@@ -137,19 +137,17 @@ A DPP manifest is a JSON document ({{RFC8259}}) with the following structure. Th
 
 `path` is a relative path of one or more segments separated by `/`. Every segment MUST be non-empty. A path MUST NOT contain:
 
--   a leading `/`, an empty segment (`//`), or a segment equal to `.` or `..`,
--   the characters `\`, `:`, `*`, `?`, `"`, `<`, `>` or `|`,
--   control characters (U+0000 to U+001F) or DEL (U+007F),
--   a segment that ends in `.` or a space,
--   a segment whose name before its first `.` equals a Windows device name (`CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9`, `LPT1` to `LPT9`), in any letter case.
+- a leading `/`, an empty segment (`//`), or a segment equal to `.` or `..`,
+- the characters `\`, `:`, `*`, `?`, `"`, `<`, `>` or `|`,
+- control characters (U+0000 to U+001F) or DEL (U+007F),
+- a segment that ends in `.` or a space,
+- a segment whose name before its first `.` equals a Windows device name (`CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9`, `LPT1` to `LPT9`), in any letter case.
 
 A path MUST be in Unicode Normalization Form C, MUST NOT exceed 1024 bytes in UTF-8, and no segment may exceed 255 bytes in UTF-8. Lengths are counted in bytes because file systems limit names in bytes or in UTF-16 code units, not in characters.
 
 Within one manifest, no two paths may collide. Two paths collide when their keys are equal, where the key of a path is
 
-~~~
-key(path) = NFC(fold(NFC(path)))
-~~~
+    key(path) = NFC(fold(NFC(path)))
 
 and `fold` is full Unicode case folding with the statuses C and F of the CaseFolding data file for Unicode 15.0.0 (`CaseFolding-15.0.0.txt`, SHA-256 `cdd49e55eae3bbf1f0a3f6580c974a0263cb86a6a08daa10fbf705b4808a56f7`). Status S (simple) and T (Turkic) are not used. The result of folding is normalized to NFC again, because some folded targets are not in NFC (for example U+1E96 folds to `h` followed by U+0331). Keys are compared as exact code point sequences. The mapping is published as `spec/testvectors/casefold-15.0.0.json`, derived from that file. An implementation MUST apply this table and MUST NOT use the case folding of its runtime library, because runtimes ship different Unicode data. Both members of a colliding pair fail, because either could overwrite the other on a case-insensitive file system.
 
@@ -165,10 +163,10 @@ A verifier MUST open each path relative to the delivery root without following a
 
 ### Encodings
 
--   Hash values are lowercase hexadecimal in ASCII: 64 characters for `sha256` and 128 for `sha512`. The algorithm name is lowercase. A hash covers the raw bytes of the file, with no newline conversion.
--   Base64 values (`signature.value` for `gpg` and `pkcs7`) use the standard alphabet of {{RFC4648}} section 4, with padding, and without line breaks or other characters. A verifier MUST reject a value that does not decode strictly.
--   Key identifiers (`key_id`) are lowercase hexadecimal.
--   A manifest is UTF-8 without a byte order mark.
+- Hash values are lowercase hexadecimal in ASCII: 64 characters for `sha256` and 128 for `sha512`. The algorithm name is lowercase. A hash covers the raw bytes of the file, with no newline conversion.
+- Base64 values (`signature.value` for `gpg` and `pkcs7`) use the standard alphabet of {{RFC4648}} section 4, with padding, and without line breaks or other characters. A verifier MUST reject a value that does not decode strictly.
+- Key identifiers (`key_id`) are lowercase hexadecimal.
+- A manifest is UTF-8 without a byte order mark.
 
 ## Signature object
 
@@ -182,17 +180,15 @@ A verifier MUST open each path relative to the delivery root without following a
 
 `created` and `fetch_time` have exactly one form, in UTC:
 
-~~~
-YYYY-MM-DDTHH:MM:SSZ        for example 2026-09-01T10:00:00Z
-~~~
+    YYYY-MM-DDTHH:MM:SSZ        for example 2026-09-01T10:00:00Z
 
 This is a restricted profile of {{RFC3339}} `date-time`, written in ASCII (digits `0x30` to `0x39`, and the characters `-`, `:`, `T`, `Z`). It does not allow:
 
--   an offset such as `+02:00` (local time is never recorded),
--   fractional seconds (`10:00:00Z` and `10:00:00.000Z` are one instant with two byte sequences; DPP allows one),
--   lowercase `t` or `z`, a space instead of `T`, or a missing `Z`,
--   the leap-second value `60` in the seconds field,
--   years before 1970 or after 9999.
+- an offset such as `+02:00` (local time is never recorded),
+- fractional seconds (`10:00:00Z` and `10:00:00.000Z` are one instant with two byte sequences; DPP allows one),
+- lowercase `t` or `z`, a space instead of `T`, or a missing `Z`,
+- the leap-second value `60` in the seconds field,
+- years before 1970 or after 9999.
 
 Month, day, hour, minute and second MUST be in range for their calendar. The schemas enforce the ranges, including the number of days of each month, except for 29 February in a year that is not a leap year. A verifier MUST reject that date, and MUST reject any value that does not match this form, whether or not it implements JSON Schema `format` assertions. A timestamp is never converted to a number of seconds since 1970 for verification, so the limits of a 32-bit `time_t` do not apply.
 
@@ -202,23 +198,21 @@ Timestamps are claims by the signer; a manifest alone does not prove when it was
 
 The `manifest_id` is computed as:
 
-~~~
-manifest_id = "urn:sha256:" + SHA-256(canonical_manifest)
-~~~
+    manifest_id = "urn:sha256:" + SHA-256(canonical_manifest)
 
 Where `SHA-256` is the hash function of {{RFC6234}} and `canonical_manifest` is the full manifest JSON **excluding** the `signature` field and the `manifest_id` field, serialized with the JSON Canonicalization Scheme (JCS), {{RFC8785}}, and encoded as UTF-8. In short, JCS prescribes:
 
--   object keys sorted recursively by UTF-16 code units (not by Unicode code point: U+1F600 sorts before U+FB33),
--   no insignificant whitespace,
--   strings escaped as in ECMAScript `JSON.stringify`: `\"`, `\\`, `\b \f \n \r \t`, other control characters below U+0020 as lowercase `\u00xx`; every other character, including `/`, U+007F, U+2028 and non-ASCII text, is emitted unescaped,
--   numbers serialized as ECMAScript `Number.prototype.toString` (shortest round-trip digits; `1e+21`, `1e-7`, `100`; `-0` becomes `0`).
+- object keys sorted recursively by UTF-16 code units (not by Unicode code point: U+1F600 sorts before U+FB33),
+- no insignificant whitespace,
+- strings escaped as in ECMAScript `JSON.stringify`: `\"`, `\\`, `\b \f \n \r \t`, other control characters below U+0020 as lowercase `\u00xx`; every other character, including `/`, U+007F, U+2028 and non-ASCII text, is emitted unescaped,
+- numbers serialized as ECMAScript `Number.prototype.toString` (shortest round-trip digits; `1e+21`, `1e-7`, `100`; `-0` becomes `0`).
 
 Numbers are interpreted as IEEE 754 double-precision values ({{RFC7493}}). DPP restricts JCS input further. A manifest MUST NOT contain:
 
--   an integer token whose absolute value exceeds 2\^53 - 1,
--   a non-finite number,
--   a string with a lone surrogate,
--   duplicate object keys.
+- an integer token whose absolute value exceeds 2\^53 - 1,
+- a non-finite number,
+- a string with a lone surrogate,
+- duplicate object keys.
 
 An integer token is a number written without a fraction and without an exponent (for example `42`, `-7`, `0`). A number with a fraction or an exponent (`1.0`, `6e0`, `1e21`) is not an integer token: it MUST be a finite IEEE 754 double and is canonicalized as {{RFC8785}} requires. Thus `1e21` and `1e30` are valid, and `9007199254740992` is not.
 
@@ -252,19 +246,19 @@ A verifier MUST report the signing identity it established, so the recipient can
 
 Uses OpenPGP keys. The signer's public key is distributed out of band (WKD, keyserver, direct exchange).
 
--   `value`: base64 of an ASCII-armored **detached** OpenPGP signature ({{RFC9580}}) over the canonical bytes.
--   `key_id`: the fingerprint, in hexadecimal, of the key that made the signature. This is the signing key itself, which may be a subkey, and not the fingerprint of its primary key. It has 40 characters (OpenPGP v4 keys) or 64 characters (v6 keys). Short and long key IDs MUST NOT be used (they can be forged by collision). It is written in lowercase hexadecimal. A verifier MUST reject a signature whose signing-key fingerprint differs from `key_id`, or when no fingerprint can be established.
--   The signature digest MUST be SHA-256 or stronger.
--   A signature made by an expired or revoked key is a **fail** when the verifier can see the expiry or revocation. Whether to accept it nonetheless is a matter of trust policy.
--   Obtaining the public key is out of band. A verifier that does not have it reports **unverifiable**.
+- `value`: base64 of an ASCII-armored **detached** OpenPGP signature ({{RFC9580}}) over the canonical bytes.
+- `key_id`: the fingerprint, in hexadecimal, of the key that made the signature. This is the signing key itself, which may be a subkey, and not the fingerprint of its primary key. It has 40 characters (OpenPGP v4 keys) or 64 characters (v6 keys). Short and long key IDs MUST NOT be used (they can be forged by collision). It is written in lowercase hexadecimal. A verifier MUST reject a signature whose signing-key fingerprint differs from `key_id`, or when no fingerprint can be established.
+- The signature digest MUST be SHA-256 or stronger.
+- A signature made by an expired or revoked key is a **fail** when the verifier can see the expiry or revocation. Whether to accept it nonetheless is a matter of trust policy.
+- Obtaining the public key is out of band. A verifier that does not have it reports **unverifiable**.
 
 ## PKCS#7 (X.509)
 
 Uses X.509 certificates from a PKI hierarchy. Suitable for organizations with existing PKI infrastructure (governments, construction companies).
 
--   `value`: base64 of a DER-encoded CMS `SignedData` structure ({{RFC5652}}, PKCS#7), **detached**, with the signer certificate embedded, over the canonical bytes.
--   `key_id`: the SHA-256 fingerprint of the DER-encoded signer certificate, 64 lowercase hexadecimal characters, compared in full. A verifier MUST reject a signature whose embedded certificate fingerprint differs from `key_id`, and MUST reject an empty `key_id`.
--   The signature digest MUST be SHA-256 or stronger.
+- `value`: base64 of a DER-encoded CMS `SignedData` structure ({{RFC5652}}, PKCS#7), **detached**, with the signer certificate embedded, over the canonical bytes.
+- `key_id`: the SHA-256 fingerprint of the DER-encoded signer certificate, 64 lowercase hexadecimal characters, compared in full. A verifier MUST reject a signature whose embedded certificate fingerprint differs from `key_id`, and MUST reject an empty `key_id`.
+- The signature digest MUST be SHA-256 or stronger.
 
 Verification checks the cryptographic signature against the embedded certificate. Validating the certificate chain, validity period and revocation is a matter of trust policy (see "Key identity and trust") and is not required for conformance. Without a `key_id` known to the recipient, a PKCS#7 signature proves only that the bytes belong to the embedded certificate, not who holds it.
 
@@ -276,9 +270,9 @@ Sigstore uses OIDC authentication with short-lived certificates and a transparen
 
 Intended shape of a future normative definition:
 
--   `value`: a Sigstore bundle (JSON, version 0.3 or later) as a string, not base64.
--   `key_id`: `<identity>|<issuer>`, where the identity is the SAN of the Fulcio certificate and the issuer is its OIDC issuer, both read from the certificate. It is a claim; the recipient's trust policy decides which identities are acceptable (see "Key identity and trust").
--   Because the certificate lives only minutes, later verification relies on the Rekor inclusion proof and the trusted root of the signing era. Offline verification MUST be reported as such and MUST NOT be presented as equivalent to online verification.
+- `value`: a Sigstore bundle (JSON, version 0.3 or later) as a string, not base64.
+- `key_id`: `<identity>|<issuer>`, where the identity is the SAN of the Fulcio certificate and the issuer is its OIDC issuer, both read from the certificate. It is a claim; the recipient's trust policy decides which identities are acceptable (see "Key identity and trust").
+- Because the certificate lives only minutes, later verification relies on the Rekor inclusion proof and the trusted root of the signing era. Offline verification MUST be reported as such and MUST NOT be presented as equivalent to online verification.
 
 ## One signature per manifest
 
@@ -290,9 +284,9 @@ Several parties are expressed as several manifests linked by `supersedes` (see "
 
 Verification is a deterministic process. Every check yields one of three outcomes:
 
--   **pass**: the check was performed and succeeded,
--   **fail**: the check was performed and the evidence is wrong,
--   **unverifiable**: the check could not be performed (for example the signing backend or the predecessor manifest is not available).
+- **pass**: the check was performed and succeeded,
+- **fail**: the check was performed and the evidence is wrong,
+- **unverifiable**: the check could not be performed (for example the signing backend or the predecessor manifest is not available).
 
 The overall result is **failed** if any check fails, **incomplete** if no check fails but at least one is unverifiable, and **verified** if every check passes. An implementation MUST NOT turn **unverifiable** into **pass**, and SHOULD NOT turn it into **fail**. A check the caller did not request (for example chain verification) is not performed and does not affect the result; a verifier SHOULD list it as "not checked". Invalid input is always a **fail** with a report, never a crash.
 
@@ -310,22 +304,20 @@ The result lists each check with its outcome.
 
 Verification does NOT require:
 
--   Network access
--   The original source to be online
--   A signing server or registry
--   Any external service (except optionally for key discovery)
+- Network access
+- The original source to be online
+- A signing server or registry
+- Any external service (except optionally for key discovery)
 
 # Chaining
 
 Chaining links manifests through the `supersedes` field, forming a provenance chain:
 
-~~~
-M1 (initial delivery)
- ^ supersedes
-M2 (updated delivery)
- ^ supersedes
-M3 (latest delivery)
-~~~
+    M1 (initial delivery)
+     ^ supersedes
+    M2 (updated delivery)
+     ^ supersedes
+    M3 (latest delivery)
 
 Each manifest references its predecessor by `manifest_id`: the value of `supersedes` is the `manifest_id` of the previous manifest. Tampering with M1 changes M1's `manifest_id`, which no longer matches the value M2 holds in `supersedes`, which in turn breaks M3. This creates a tamper-evident chain rooted in the first manifest.
 
@@ -347,10 +339,10 @@ Chaining is optional. A standalone manifest without `supersedes` is fully valid.
 
 ## Use cases for chaining
 
--   Version history: each IFC model revision links to the previous one
--   Audit trail: each data transformation appends a new manifest
--   Multi-party: each participant signs its own manifest and chains it to the previous one
--   Stream segmentation: time-windowed manifests chain chronologically
+- Version history: each IFC model revision links to the previous one
+- Audit trail: each data transformation appends a new manifest
+- Multi-party: each participant signs its own manifest and chains it to the previous one
+- Stream segmentation: time-windowed manifests chain chronologically
 
 # Domain extension model
 
@@ -364,7 +356,7 @@ DPP is domain-independent: the core manifest format has no domain-specific field
     "bim-ifc": {
       "project_id": "KANTOOR-2026-01",
       "ifc_schema": "IFC4",
-      "authoring_tool": "ifckit v0.2.1",
+      "authoring_tool": "ifckit v0.2.2",
       "coordinate_system": "EPSG:7415"
     }
   }
@@ -457,26 +449,26 @@ DPP defines three optional infrastructure components. All are implementable by t
 
 An HTTPS service that signs manifests on behalf of an organization:
 
--   Holds keys in HSM or secure enclave
--   Authenticates users via OIDC or API key
--   Logs every signing for audit
--   Enforces authorization (who can sign what)
+- Holds keys in HSM or secure enclave
+- Authenticates users via OIDC or API key
+- Logs every signing for audit
+- Enforces authorization (who can sign what)
 
 ## Manifest Registry
 
 An append-only public registry for manifest publication:
 
--   Stores manifests by hash
--   Provides timestamp proof (manifest existed at time T)
--   Enables verification without the original sender
--   Analogous to Sigstore Rekor / Certificate Transparency
+- Stores manifests by hash
+- Provides timestamp proof (manifest existed at time T)
+- Enables verification without the original sender
+- Analogous to Sigstore Rekor / Certificate Transparency
 
 ## Verification Client
 
 The only mandatory component. Implementations:
 
--   CLI: local verification for CI/CD and automated checks
--   Web: browser-based verification via Web Crypto API
+- CLI: local verification for CI/CD and automated checks
+- Web: browser-based verification via Web Crypto API
 
 # Conformance
 
@@ -497,11 +489,11 @@ A conforming implementation MAY:
 
 # Security considerations
 
--   Hash algorithm: SHA-256 minimum. SHA-512 recommended for long-term archival (\>10 years).
--   Key compromise: manifests signed before compromise remain verifiable (they contain data hashes). Revoked keys invalidate signatures but not data integrity; the hash still proves the data hasn't changed.
--   Replay and rollback: a valid old manifest with its old data stays valid. `supersedes` links versions, but it does not show that a manifest is the latest; a standalone old manifest verifies on its own. Detecting rollback requires an external timestamp or registry.
--   Path traversal: artifact paths are untrusted input. See "Artifact paths".
--   Canonicalization: {{RFC8785}} (JCS) with the DPP restrictions in "Manifest hash calculation". Any deviation produces a different hash and breaks verification.
+- Hash algorithm: SHA-256 minimum. SHA-512 recommended for long-term archival (\>10 years).
+- Key compromise: manifests signed before compromise remain verifiable (they contain data hashes). Revoked keys invalidate signatures but not data integrity; the hash still proves the data hasn't changed.
+- Replay and rollback: a valid old manifest with its old data stays valid. `supersedes` links versions, but it does not show that a manifest is the latest; a standalone old manifest verifies on its own. Detecting rollback requires an external timestamp or registry.
+- Path traversal: artifact paths are untrusted input. See "Artifact paths".
+- Canonicalization: {{RFC8785}} (JCS) with the DPP restrictions in "Manifest hash calculation". Any deviation produces a different hash and breaks verification.
 
 # IANA considerations
 
@@ -545,7 +537,7 @@ This example can be recomputed by hand. The delivery is one file, `hello.txt`, c
 
 Remove `signature` and `manifest_id`, then serialize with JCS. The canonical bytes are one line of UTF-8, shown here without the final newline:
 
-~~~
+~~~ json
 =============== NOTE: '\\' line wrapping per RFC 8792 ===============
 
 {"artifacts":[{"hash":"sha256:5891b5b522d5df086d0ff0b110fbd9d21bb4fc\
