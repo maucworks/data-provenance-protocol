@@ -9,6 +9,21 @@ Self-contained verification, no platform, no server, no need to go back to the s
 
 This project is made possible in part by SIDN Fund — Pioneer project within *Strong Internet* (2026).
 
+## Status (15 December 2026)
+
+| Deliverable | State |
+|---|---|
+| Specification v1.0 (CC0) | Text frozen 3 Dec (`spec-v1.0`); `draft-dpp-data-provenance-00` published 14 Dec ([datatracker](https://datatracker.ietf.org/doc/draft-dpp-data-provenance/)) |
+| CLI on PyPI (GPLv3+) | `data-provenance-protocol` 0.1.0 and 0.1.1 (Dec); 359 tests, 92% coverage — `pip install data-provenance-protocol` |
+| Web verification demo (MIT) | Live on [GitHub Pages](https://maucworks.github.io/data-provenance-protocol/); Lighthouse 100/100; acceptance audit due 28 Dec |
+| BIM demonstrator | Configurator exports carry a signed manifest; two-party chain script at `demo/bim/run.py` (all PASS); delivery due 31 Dec |
+| GIS demonstrator | Onderlegger worker writes signed collection manifests; delivery due 31 Dec |
+| Docs and CodeSupply note | User guide and blog follow in Jan–Feb; positioning draft in `docs/` |
+
+New since the plan below: `spec-py/` (MIT spec helpers for library
+adoption; signing stays in the GPL CLI) and the `-00` submission
+pipeline (`spec/build-submit.sh`, idnits3-clean via v3 conversion).
+
 ## Rationale
 
 Internet data exchange lacks a generic protocol for verifiable provenance. TLS and DNSSEC secure the connection, not the object. DPP adds the missing layer: persistent proof of origin.
@@ -22,12 +37,14 @@ Five EU regulations take effect in 2026 requiring provenance without a technical
 │   ├── dpp-specification.org
 │   ├── manifest-schema.json
 │   ├── collection-manifest-schema.json
-│   └── examples/
+│   ├── examples/
+│   └── draft/                 # Internet-Draft build (only the .md is tracked)
 ├── cli/                     # GPLv3+ — Python CLI: init, add, sign, verify, report
+├── spec-py/                 # MIT — spec helpers for libraries (no signing)
 ├── web/                     # MIT — TypeScript + SCSS, Vite, browser verification
-├── demo/bim/                # ifckit + DPP demonstrator
-├── demo/gis/                # onderlegger + DPP demonstrator
-└── docs/                    # User guide, examples (org-mode)
+├── demo/bim/                # configurator + DPP two-party chain demo
+├── demo/gis/                # onderlegger + DPP collection demo
+└── docs/                    # User guide, examples (Jan–Feb)
 ```
 
 ## Plan
