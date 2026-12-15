@@ -45,3 +45,4 @@ Thumbs.db
 # Only the .md is tracked; the .xml/.txt live permanently at ietf.org.
 spec/draft/draft-*.xml
 spec/draft/draft-*.txt
+dist-spec/
