@@ -28,6 +28,8 @@ permissions:
 jobs:
   build:
     name: Build sdist and wheel
+    # Tags like dpp-spec-1.0 also match "dpp-*" but belong to release-spec.yml.
+    if: "!startsWith(github.ref_name, 'dpp-spec-')"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
