@@ -147,8 +147,16 @@ npm run build    # type check, then build into dist/
 npm run preview  # serve dist/ locally
 ```
 
-`npm run build` writes `dist/`. Deploy the contents of `dist/` to any static
+`npm run build` writes `dist/` (both `index.html` and `explainer.html`,
+each with SRI on its own assets). Deploy the contents of `dist/` to any static
 host over HTTPS (GitHub Pages in the plan).
+
+## Explainer page
+
+`explainer.html` ("Why DPP?") is a static companion page: the 30-second
+animation (`src/explainer.ts`, storyboard in `explainer/STORYBOARD.md`),
+a full-text transcript, and a link into the demo. Same CSP, SRI and
+no-network discipline as the demo; the security suite checks both pages.
 
 ## Tests
 
@@ -164,8 +172,8 @@ host over HTTPS (GitHub Pages in the plan).
   files verifies with no failing check; the negative examples fail);
 - the strict JSON parser, path rules, hashing (including the `size + 1` read
   limit), the verdict rule, chaining, and collection sources;
-- that no source file uses a network API, and that `index.html` has the CSP
-  and no inline script or style.
+- that no source file uses a network API, and that both `index.html` and
+  `explainer.html` have the CSP and no inline script or style.
 
 ## Content Security Policy
 

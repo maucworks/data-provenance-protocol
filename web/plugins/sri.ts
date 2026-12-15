@@ -1,9 +1,9 @@
-// Subresource Integrity for the own assets of the built page. After the bundle
-// is written, every local <script src> and <link href> in dist/index.html gets
+// Subresource Integrity for the own assets of the built pages. After the bundle
+// is written, every local <script src> and <link href> in every dist/*.html gets
 // an integrity attribute with the sha384 digest of the file it points to.
 
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, normalize } from "node:path";
 import type { Plugin } from "vite";
 
@@ -50,16 +50,19 @@ export function sriPlugin(): Plugin {
       outDir = normalize(join(config.root, config.build.outDir));
     },
     closeBundle() {
-      const indexPath = join(outDir, "index.html");
-      const html = readFileSync(indexPath, "utf8");
-      const result = addIntegrity(html, (relativePath) => {
-        try {
-          return readFileSync(join(outDir, relativePath));
-        } catch {
-          return undefined;
-        }
-      });
-      writeFileSync(indexPath, result);
+      const pages = readdirSync(outDir).filter((name) => name.endsWith(".html"));
+      for (const page of pages) {
+        const pagePath = join(outDir, page);
+        const html = readFileSync(pagePath, "utf8");
+        const result = addIntegrity(html, (relativePath) => {
+          try {
+            return readFileSync(join(outDir, relativePath));
+          } catch {
+            return undefined;
+          }
+        });
+        writeFileSync(pagePath, result);
+      }
     },
   };
 }

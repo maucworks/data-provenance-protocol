@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Why the Data Provenance Protocol exists and how to use it: a 30-second animation with transcript."
+    />
+    <title>Why DPP? A 30-second explainer</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23FF6600'/%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/explainer.ts"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the explainer</a>
+    <header class="site-header">
+      <div class="wrap">
+        <nav class="site-nav" aria-label="Site">
+          <a href="./index.html">Verify a delivery</a>
+        </nav>
+        <h1>Why DPP?</h1>
+        <p>
+          The internet secures the connection, not the object. The Data Provenance Protocol (DPP)
+          adds the missing layer: proof of origin that travels with the data itself.
+        </p>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="panel" aria-labelledby="animation-heading">
+        <h2 id="animation-heading">The idea in 30 seconds</h2>
+        <div class="player">
+          <svg
+            id="stage"
+            viewBox="0 0 640 360"
+            role="img"
+            aria-label="Animated diagram: from insecure object to signed manifest to verified delivery"
+          >
+            <g class="shot" id="shot-1">
+              <rect x="40" y="90" width="220" height="180" class="card" />
+              <rect x="70" y="140" width="160" height="26" class="pipe" />
+              <circle cx="150" cy="120" r="22" class="seal" />
+              <text x="150" y="128" text-anchor="middle" class="seal-lock">🔒</text>
+              <text x="150" y="200" text-anchor="middle" class="label">TLS: the pipe is secure</text>
+              <text x="150" y="224" text-anchor="middle" class="label-dim">the connection</text>
+              <text x="380" y="120" text-anchor="middle" class="label">the object: unknown</text>
+              <g class="filemark">
+                <rect x="430" y="140" width="110" height="130" class="card" />
+                <text x="485" y="215" text-anchor="middle" class="big-q">?</text>
+              </g>
+            </g>
+            <g class="shot" id="shot-2">
+              <g class="filemark">
+                <rect x="40" y="60" width="150" height="60" class="card" />
+                <text x="115" y="95" text-anchor="middle" class="mono">model.ifc</text>
+                <rect x="40" y="140" width="150" height="60" class="card" />
+                <text x="115" y="175" text-anchor="middle" class="mono">data.csv</text>
+                <rect x="40" y="220" width="150" height="60" class="card" />
+                <text x="115" y="255" text-anchor="middle" class="mono">photo.png</text>
+              </g>
+              <line x1="210" y1="170" x2="290" y2="170" class="arrow ants" />
+              <polygon points="290,162 306,170 290,178" class="arrowhead" />
+              <rect x="310" y="60" width="290" height="240" class="card manifest" />
+              <text x="325" y="95" class="mono accent">manifest.json</text>
+              <text x="325" y="125" class="mono small">model.ifc</text>
+              <text x="325" y="145" class="mono small dim">sha256:a3f9…</text>
+              <text x="325" y="175" class="mono small">data.csv</text>
+              <text x="325" y="195" class="mono small dim">sha256:71c2…</text>
+              <text x="325" y="225" class="mono small">photo.png</text>
+              <text x="325" y="245" class="mono small dim">sha256:9be0…</text>
+            </g>
+            <g class="shot" id="shot-3">
+              <rect x="170" y="60" width="300" height="200" class="card manifest" />
+              <text x="190" y="95" class="mono accent">manifest.json</text>
+              <text x="190" y="125" class="mono small dim">sha256:a3f9… · 71c2… · 9be0…</text>
+              <g class="stamp">
+                <circle cx="420" cy="200" r="46" class="seal" />
+                <circle cx="420" cy="200" r="34" class="seal-ring" />
+                <text x="420" y="193" text-anchor="middle" class="seal-text">SIGNED</text>
+                <text x="420" y="212" text-anchor="middle" class="seal-text small">maker X</text>
+              </g>
+              <text x="320" y="300" text-anchor="middle" class="label">one signature binds the manifest to its maker</text>
+            </g>
+            <g class="shot" id="shot-4">
+              <g class="parcel">
+                <rect x="60" y="120" width="220" height="120" class="card manifest" />
+                <text x="170" y="160" text-anchor="middle" class="mono accent">manifest + files</text>
+                <text x="170" y="190" text-anchor="middle" class="label-dim">no platform · no account</text>
+              </g>
+              <line x1="300" y1="180" x2="440" y2="180" class="arrow ants" />
+              <polygon points="440,172 456,180 440,188" class="arrowhead" />
+              <circle cx="520" cy="180" r="40" class="card" />
+              <text x="520" y="190" text-anchor="middle" class="label">you</text>
+            </g>
+            <g class="shot" id="shot-5">
+              <text x="120" y="70" class="mono">model.ifc</text>
+              <text x="200" y="70" class="check-ok">✓</text>
+              <text x="120" y="115" class="mono">data.csv</text>
+              <text x="200" y="115" class="check-ok">✓</text>
+              <text x="120" y="160" class="mono">photo.png</text>
+              <text x="200" y="160" class="check-bad">✗ hash mismatch</text>
+              <rect x="330" y="100" width="220" height="90" class="fail-stamp">
+                <title>FAIL stamp</title>
+              </rect>
+              <text x="440" y="157" text-anchor="middle" class="fail-text">FAIL</text>
+              <text x="440" y="182" text-anchor="middle" class="label-dim">exactly there</text>
+            </g>
+          </svg>
+          <p id="caption" class="caption" role="status" aria-live="polite"></p>
+          <div class="controls">
+            <button id="play-button" type="button">Play</button>
+            <button id="replay-button" type="button">Replay</button>
+            <div id="dots" class="dots" role="group" aria-label="Jump to a shot"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="transcript-heading">
+        <h2 id="transcript-heading">Transcript</h2>
+        <ol>
+          <li>The internet secures the connection, not the object. A file you download is just a file — no proof of origin.</li>
+          <li>The producer lists every file with its hash in a manifest.</li>
+          <li>One signature binds the manifest to its maker.</li>
+          <li>The manifest travels with the data. No platform, no account, no need to phone home.</li>
+          <li>The recipient rechecks every byte. Changed? It fails — exactly there.</li>
+        </ol>
+        <p class="explanation">Hashes above are illustrative short prefixes, not real digests.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="try-heading">
+        <h2 id="try-heading">Try it yourself</h2>
+        <p>
+          Verify a delivery in your browser — nothing is uploaded:
+          <a href="./index.html">open the verification demo</a>.
+          Or install the reference tool: <code>pip install data-provenance-protocol</code>.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          Data Provenance Protocol explainer, MIT License. The specification and the command-line tool
+          are separate projects in the same repository.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

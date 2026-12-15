@@ -298,3 +298,239 @@ code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   overflow-wrap: anywhere;
 }
+
+/* Explainer page */
+
+.site-nav {
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.site-nav a {
+  color: var(--ink);
+}
+
+.player {
+  border: 2px solid var(--line);
+  background: var(--paper);
+  padding: 1rem;
+}
+
+#stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+#stage .shot {
+  display: none;
+}
+
+#stage .shot.active {
+  display: inline;
+}
+
+#stage .card {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+#stage .manifest {
+  stroke-width: 3;
+}
+
+#stage .pipe {
+  fill: var(--ink);
+}
+
+#stage .seal {
+  fill: var(--accent);
+}
+
+#stage .seal-ring {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+#stage .seal-text {
+  fill: var(--paper);
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+}
+
+#stage .seal-text.small {
+  font-size: 11px;
+  font-weight: normal;
+}
+
+#stage .seal-lock {
+  font-size: 20px;
+}
+
+#stage .label {
+  font-size: 15px;
+  fill: var(--ink);
+}
+
+#stage .label-dim {
+  font-size: 13px;
+  fill: var(--muted);
+}
+
+#stage .mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px;
+  fill: var(--ink);
+}
+
+#stage .mono.small {
+  font-size: 12px;
+}
+
+#stage .dim {
+  fill: var(--muted);
+}
+
+#stage .accent {
+  fill: var(--accent);
+  font-weight: bold;
+}
+
+#stage .big-q {
+  font-size: 72px;
+  font-weight: bold;
+  fill: var(--muted);
+}
+
+#stage .arrow {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+#stage .arrowhead {
+  fill: var(--ink);
+}
+
+#stage .ants {
+  stroke-dasharray: 10 6;
+}
+
+#stage .active .ants {
+  animation: march 1s linear infinite;
+}
+
+@keyframes march {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+#stage .check-ok {
+  font-size: 22px;
+  font-weight: bold;
+  fill: var(--pass-ink);
+}
+
+#stage .check-bad {
+  font-size: 15px;
+  font-weight: bold;
+  fill: var(--fail-ink);
+}
+
+#stage .fail-stamp {
+  fill: none;
+  stroke: var(--fail-ink);
+  stroke-width: 4;
+}
+
+#stage .fail-text {
+  font-size: 44px;
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  fill: var(--fail-ink);
+}
+
+#stage .active .stamp {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stamp-in 0.45s ease-out;
+}
+
+#stage .active .fail-stamp,
+#stage .active .fail-text {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: stamp-in 0.45s ease-out;
+}
+
+@keyframes stamp-in {
+  from {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.caption {
+  font-weight: bold;
+  min-height: 2.5em;
+}
+
+.controls {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.controls button {
+  font: inherit;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  padding: 0.4rem 0.9rem;
+  cursor: pointer;
+}
+
+.controls button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.dots {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.dots button {
+  width: 2rem;
+  padding: 0.4rem 0;
+  text-align: center;
+}
+
+.dots button.current {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #stage .active .ants,
+  #stage .active .stamp,
+  #stage .active .fail-stamp,
+  #stage .active .fail-text {
+    animation: none;
+  }
+}

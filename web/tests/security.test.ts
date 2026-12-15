@@ -37,8 +37,10 @@ describe("no network calls in the page", () => {
   });
 });
 
-describe("index.html: Content Security Policy and no inline code", () => {
-  const html = readFileSync(join(webRoot, "index.html"), "utf8");
+describe.each(["index.html", "explainer.html"])(
+  "%s: Content Security Policy and no inline code",
+  (page) => {
+    const html = readFileSync(join(webRoot, page), "utf8");
   const csp = /http-equiv="Content-Security-Policy"\s+content="([^"]+)"/.exec(html)?.[1] ?? "";
 
   it.each([

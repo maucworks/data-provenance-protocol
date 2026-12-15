@@ -17,6 +17,12 @@ export default defineConfig({
     sourcemap: false,
     modulePreload: false,
     assetsInlineLimit: 0,
+    rollupOptions: {
+      input: {
+        main: "index.html",
+        explainer: "explainer.html",
+      },
+    },
   },
   test: {
     include: ["tests/**/*.test.ts"],
