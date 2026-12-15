@@ -1,0 +1,63 @@
+{
+  "format": "dpp-web-report/1",
+  "generated_at": "2026-12-15T12:00:00.000Z",
+  "manifest": "manifest-qa.json",
+  "outcome": "incomplete",
+  "checks": [
+    {
+      "id": "manifest.parse",
+      "label": "Manifest is strict JSON (UTF-8, no byte order mark, no duplicate keys)",
+      "outcome": "pass"
+    },
+    {
+      "id": "schema",
+      "label": "Schema (dpp/1.0)",
+      "outcome": "pass"
+    },
+    {
+      "id": "manifest_id",
+      "label": "manifest_id matches the canonical manifest",
+      "outcome": "pass"
+    },
+    {
+      "id": "signature",
+      "label": "Signature (gpg, key fc7f9504aad8aa9f8585a611477bcc0120453043)",
+      "outcome": "unverifiable",
+      "detail": "Not checked in the browser. GPG signatures are verified by the CLI only: dpp verify <manifest>. The signer shown below is what the manifest claims, not an established identity."
+    },
+    {
+      "id": "artifact:qa-report.json",
+      "label": "File: qa-report.json",
+      "outcome": "pass"
+    },
+    {
+      "id": "Predecessor urn:sha256:2771abf041aa5...: schema",
+      "label": "Predecessor urn:sha256:2771abf041aa5...: Schema (dpp/1.0)",
+      "outcome": "pass"
+    },
+    {
+      "id": "Predecessor urn:sha256:2771abf041aa5...: manifest_id",
+      "label": "Predecessor urn:sha256:2771abf041aa5...: manifest_id matches the canonical manifest",
+      "outcome": "pass"
+    },
+    {
+      "id": "Predecessor urn:sha256:2771abf041aa5...: signature",
+      "label": "Predecessor urn:sha256:2771abf041aa5...: Signature (gpg, key 12d97235f9f805740377cd4475345f0c932cf418)",
+      "outcome": "unverifiable",
+      "detail": "Not checked in the browser. GPG signatures are verified by the CLI only: dpp verify <manifest>. The signer shown below is what the manifest claims, not an established identity."
+    },
+    {
+      "id": "chain",
+      "label": "Chain (supersedes): ends after 1 predecessor(s)",
+      "outcome": "pass"
+    }
+  ],
+  "signer": {
+    "backend": "gpg",
+    "keyId": "fc7f9504aad8aa9f8585a611477bcc0120453043",
+    "signedBy": "design-reviewer-demo"
+  },
+  "notes": [
+    "Supplied but not referenced by the manifest (ignored): project.ifc, config.json"
+  ]
+}
