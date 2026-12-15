@@ -78,6 +78,32 @@ jobs:
           name: dpp-cli-dist
           path: dist-cli/
 
+  spec-py:
+    name: Spec helpers (Python 3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package
+        working-directory: spec-py
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .[dev]
+
+      - name: Lint and types
+        working-directory: spec-py
+        run: |
+          ruff check src tests
+          mypy --strict src
+
+      - name: Tests
+        working-directory: spec-py
+        run: python -m pytest -q
+
   web:
     name: Web demo (Node 22)
     runs-on: ubuntu-latest

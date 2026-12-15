@@ -14,6 +14,12 @@ DPP CLI (cli/)
     Public License as published by the Free Software Foundation, either
     version 3 of the License, or (at your option) any later version.
 
+DPP spec helpers (spec-py/)
+    MIT
+    The spec-only helpers (canonicalization, manifest_id, schema
+    validation) are released under the MIT license, permitting reuse
+    from any library including LGPL ones. No signing code lives here.
+
 Web Verification Demo (web/)
     MIT
     The browser-based verification demo is released under the MIT license,
@@ -26,9 +32,12 @@ GIS Demonstrator (demo/gis/)
 Full license texts in this repository:
     spec/LICENSE   CC0-1.0 (legal code)
     cli/LICENSE    GPL-3.0-or-later (full text, shipped in the wheel)
+    spec-py/LICENSE MIT (full text, shipped in the wheel)
     web/LICENSE    MIT (once the web demo is committed)
 Source files of the CLI carry an SPDX header:
     # SPDX-License-Identifier: GPL-3.0-or-later
+Source files of the spec helpers carry an SPDX header:
+    # SPDX-License-Identifier: MIT
 Spec files are CC0-1.0. Test keys in spec/examples/ (example-key.pub.asc,
 example-cert.pem) are public test material under CC0-1.0; their private
 halves were destroyed and must never be used for anything else.
