@@ -67,7 +67,6 @@ def test_builder_roundtrip_hash_and_paths() -> None:
     ]
     assert check_paths(manifest["artifacts"]) == {}
     manifest = recompute_id(manifest)
-    mf.validate  # schema validation of skeletons stays the CLI's job
     assert manifest["manifest_id"].startswith("urn:sha256:")
     assert check_paths(
         [{"path": "a.txt"}, {"path": "A.TXT"}]
