@@ -33,7 +33,7 @@ from .manifest import (
 )
 from .paths import MAX_PATH_BYTES, MAX_SEGMENT_BYTES, check_paths, path_problem
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 __all__ = [
     "MAX_PATH_BYTES",
